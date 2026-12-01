@@ -1038,14 +1038,15 @@
     background-size:28px 28px;opacity:.32}
 
   /* ---- TAHTA PAKETLERI: temadan bagimsiz cerceve / isin stili ---- */
-  /* ISIN PARLAMASI (0.12.6): tum isinlar TEK grupta (.isinGrup); drop-shadow cizgi basina
-     degil grup basina BIR kez uygulanir (maliyet isin sayisiyla artmaz). Renkli hale zaten
-     katmanli cizgilerden gelir; bu filtre yalniz sicak bir beyaz bloom ekler. */
-  svg.tahta .isinGrup{filter:drop-shadow(0 0 5px rgba(255,244,214,.55))}
-  html[data-tahta="neon"] svg.tahta .isinGrup{filter:drop-shadow(0 0 4px var(--tz-b)) drop-shadow(0 0 9px rgba(255,255,255,.55))}
+  html[data-tahta="neon"] svg.tahta .isin,html[data-tahta="neon"] svg.tahta .akan{
+    filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 5px currentColor)}
+  /* Beyaz (karisik) isin murekkep renginde cizilir; kendi renginde parlarsa
+     acik temada kirli bir bulanti olur. Ona beyaz isik halesi verilir. */
+  html[data-tahta="neon"] svg.tahta [data-r="w"]{
+    filter:drop-shadow(0 0 2px rgba(255,255,255,.95)) drop-shadow(0 0 6px rgba(255,255,255,.7))}
   html[data-tahta="neon"] .tahtakutu{box-shadow:0 4px 0 var(--tahta-frame),0 0 0 2px var(--tz-b),0 0 26px -2px var(--tz-b)}
   html[data-tahta="altin"] .tahtakutu{box-shadow:0 0 0 3px #D9AE45,0 6px 0 3px #9C7A22,0 0 22px rgba(217,174,69,.45)}
-  html[data-tahta="altin"] svg.tahta .isinGrup{filter:drop-shadow(0 0 4px rgba(217,174,69,.8))}
+  html[data-tahta="altin"] svg.tahta .isin{filter:drop-shadow(0 0 2px rgba(217,174,69,.7))}
   @property --aura{syntax:'<angle>';inherits:false;initial-value:0deg}
   @keyframes auraDon{to{--aura:360deg}}
   html[data-tahta="aurora"] .tahtakutu{border:4px solid transparent;
@@ -1108,10 +1109,6 @@
   /* Gorsel kalite: dusukte agir efektler kapanir */
   html[data-kalite="LOW"] .parcacik{display:none!important}
   html[data-kalite="LOW"] svg.tahta .isin{animation:none!important}
-  /* Dusuk kalite: filtre ve genis hale kapanir, renkli govde + beyaz cekirdek kalir */
-  html[data-kalite="LOW"] svg.tahta .isinGrup,
-  html.yuksek-kontrast svg.tahta .isinGrup{filter:none!important}
-  html[data-kalite="LOW"] svg.tahta .isinHale{display:none}
   html[data-kalite="LOW"] .kart{box-shadow:0 4px 0 rgba(0,0,0,.12)}
 
   /* ---------- IKON HIZALAMA ---------- */
@@ -1125,8 +1122,9 @@
   @keyframes isinAk{ from{stroke-dashoffset:var(--uz)} to{stroke-dashoffset:0} }
   svg.tahta .akan{ animation:isinAk .24s ease-out backwards }
 
-  /* Işın nabzı kaldırıldı (0.12.6): filtreli grubun içinde sürekli animasyon her karede
-     filtreyi yeniden hesaplatır. Canlılık kaynak lambasının nabzından (kaynakNabiz) gelir. */
+  /* Işın nabzı — normal oyunda ışın canlı dursun */
+  @keyframes isinNabiz{ 0%{opacity:.78} 100%{opacity:1} }
+  svg.tahta .isin{ animation:isinNabiz 1.9s ease-in-out infinite alternate }
 
   /* Kristal yanma — zıpla ve otur */
   @keyframes kristalYan{
@@ -5154,47 +5152,13 @@
     return el('circle',{cx:cx,cy:cy,r:26,fill:f,stroke:col,'stroke-width':6});
   }
 
-  // ---- ISIK CIZIMI (0.12.6) ----------------------------------------------------
-  // Isin gercek isik gibi gorunsun: zemin KOYU, isin = genis soluk hale + renkli govde + beyaz cekirdek.
-  // Isik zeminden parlak olamaz; bu yuzden acik temalarda tahta ici koyulasir (ISIK_KARART).
-  // Filtre yok (katmanli cizgi); tek drop-shadow CSS'te grup basinadir.
-  var ISIK_KARART=0.72;            // 0 = hic koyulasma, 1 = tamamen koyu. Telefonda ayarlanir.
-  var ISIK_KOYU='#1B212B';
-  var ISIK_BEYAZ='#FFF1C9';        // karisik (W) isin: sicak beyaz
-  function hexRgb(h){ var m=/^#([0-9a-f]{6})$/i.exec(h||''); if(!m)return null; var n=parseInt(m[1],16); return [(n>>16)&255,(n>>8)&255,n&255]; }
-  function hexKar(a,b,t){ var x=hexRgb(a), y=hexRgb(b); if(!x||!y)return a;
-    return '#'+[0,1,2].map(function(i){ var v=Math.round(x[i]*(1-t)+y[i]*t); return (v<16?'0':'')+v.toString(16); }).join(''); }
-  function hexParlak(h){ var x=hexRgb(h); return x?(0.2126*x[0]+0.7152*x[1]+0.0722*x[2])/255:0; }
-  function acikTema(T){ return hexParlak(T.cell)>0.55; }
-
   function draw(){
     var svg=document.getElementById('svg'), N=state.n, T=theme();
     svg.setAttribute('viewBox','0 0 '+(N*SZ)+' '+(N*SZ));
     while(svg.firstChild)svg.removeChild(svg.firstChild);
-    var ACIK=acikTema(T);
-    var zCell=ACIK?hexKar(T.cell,ISIK_KOYU,ISIK_KARART):T.cell;
-    var zAlt =ACIK?hexKar(T.alt, ISIK_KOYU,ISIK_KARART):T.alt;
-    var zGrid=ACIK?hexKar(T.grid,ISIK_KOYU,ISIK_KARART*0.8):T.grid;
-    var zWall=ACIK?hexKar(T.frame,ISIK_KOYU,0.5):T.frame;
-    // ortak tanimlar: gradyanlar (filtre degil, ucuz)
-    var defs=el('defs',{}); svg.appendChild(defs);
-    function dur(id,off,col,op){ return el('stop',{offset:off,'stop-color':col,'stop-opacity':op}); }
-    var gSteel=el('linearGradient',{id:'prSteel',x1:0,y1:0,x2:0,y2:1});
-    [[0,'#F4F7FA',1],[.42,'#AEB9C4',1],[.58,'#68737F',1],[1,'#3B444E',1]].forEach(function(s){gSteel.appendChild(dur(0,s[0],s[1],s[2]));});
-    defs.appendChild(gSteel);
-    var gGlass=el('linearGradient',{id:'prGlass',x1:0,y1:0,x2:1,y2:1});
-    [[0,'#FFFFFF',.55],[.5,'#CFE6F5',.14],[1,'#FFFFFF',.38]].forEach(function(s){gGlass.appendChild(dur(0,s[0],s[1],s[2]));});
-    defs.appendChild(gGlass);
-    var _gk={}, _gn=0;
-    function isikGrad(col){            // renk basina bir radyal isik gradyani
-      if(_gk[col])return _gk[col];
-      var id='prIg'+(_gn++), g=el('radialGradient',{id:id,cx:.5,cy:.5,r:.5});
-      [[0,'#FFFFFF',.95],[.22,hexKar(col,'#FFFFFF',.35),.8],[.55,col,.32],[1,col,0]].forEach(function(s){g.appendChild(dur(0,s[0],s[1],s[2]));});
-      defs.appendChild(g); return (_gk[col]='url(#'+id+')');
-    }
     for(var y=0;y<N;y++)for(var x=0;x<N;x++)
       svg.appendChild(el('rect',{x:x*SZ,y:y*SZ,width:SZ,height:SZ,
-        fill:((x+y)%2?zAlt:zCell),stroke:zGrid,'stroke-width':1.5}));
+        fill:((x+y)%2?T.alt:T.cell),stroke:T.grid,'stroke-width':1.5}));
 
     // Karadelik cifti arasinda baglanti cizgisi CIZILMEZ (kullanici karari). Cift renk ve simgeyle anlasilir.
     var sim=simulate(state.mirrors);
@@ -5208,68 +5172,34 @@
     // Yolculuk modunda 0.45sn kalir - orada tadini cikarmak sorun degil.
     var akToplam = (state.mode==='zaman') ? 0.26 : 0.45;
     var akSure = zafer ? (akToplam/Math.max(1,sim.segs.length)) : 0;
-    // 1) Isigin gectigi hucreler hafifce aydinlanir (zemin koyu oldugu icin gorunur)
-    var yika={};
-    for(var wi=0;wi<sim.segs.length;wi++){
-      var ws=sim.segs[wi]; if(ws.warp)continue;
-      var wc=(ws.c==='W')?ISIK_BEYAZ:COLOF(ws.c);
-      var wx=ws.x1, wy=ws.y1, wdx=Math.sign(ws.x2-ws.x1), wdy=Math.sign(ws.y2-ws.y1), wsay=0;
-      for(;;){
-        var wk=wx+','+wy; yika[wk]=(yika[wk]&&yika[wk]!==wc)?ISIK_BEYAZ:wc;
-        if((wx===ws.x2&&wy===ws.y2)||++wsay>64)break;
-        wx+=wdx; wy+=wdy;
-      }
-    }
-    for(var yk in yika){
-      var yp=yk.split(',');
-      if(+yp[0]<0||+yp[1]<0||+yp[0]>=N||+yp[1]>=N)continue;
-      if(cellAt(+yp[0],+yp[1]).t===SOURCE)continue;      // lambanin altinda gri leke olmasin
-      svg.appendChild(el('rect',{x:(+yp[0])*SZ+2.5,y:(+yp[1])*SZ+2.5,width:SZ-5,height:SZ-5,rx:13,
-        fill:yika[yk],'fill-opacity':.13}));
-    }
-    // 2) Isin: hale (genis, soluk) + govde (renkli) + cekirdek (beyaza yakin, ince). Hepsi TEK grupta.
-    var gIsin=el('g',{'class':'isinGrup'}), gHale=el('g',{'class':'isinHale'}), gGovde=el('g',{}), gCek=el('g',{});
-    gIsin.appendChild(gHale); gIsin.appendChild(gGovde); gIsin.appendChild(gCek);
-    var flareler=[];
     for(var i=0;i<sim.segs.length;i++){
       var sg=sim.segs[i];
       if(sg.warp)continue;              // isinlanma atlamasi cizilmez, kafa karistirir
-      var rc=(sg.c==='W')?ISIK_BEYAZ:COLOF(sg.c);
-      if(ACIK && sg.c!=='W') rc=hexKar(rc,'#FFFFFF',.3);   // acik temalarin koyu renkleri karanlik zeminde parlasin
-      var katman=[[gHale,28,rc,.2,0],[gGovde,11,rc,.78,1],[gCek,4,hexKar(rc,'#FFFFFF',.8),.97,1]];
-      var uz=Math.abs(px(sg.x2)-px(sg.x1))+Math.abs(px(sg.y2)-px(sg.y1))+2;
-      for(var ki=0;ki<3;ki++){
-        var K=katman[ki];
-        var ln=el('line',{x1:px(sg.x1),y1:px(sg.y1),x2:px(sg.x2),y2:px(sg.y2),
-          stroke:K[2],'stroke-width':K[1],'stroke-linecap':'round',opacity:K[3]});
-        if(zafer){
-          // Akis efekti: cizgiyi dash ile gizleyip acarak "ilerliyor" hissi ver.
-          ln.setAttribute('stroke-dasharray',uz);
-          ln.style.setProperty('--uz',uz);
-          ln.setAttribute('class','akan');
-          ln.style.animationDelay=(i*akSure).toFixed(3)+'s';
-        } else if(K[4] && state.shapes && sg.c!=='W' && DASH[sg.c]!=='none'){
-          ln.setAttribute('stroke-dasharray',DASH[sg.c]);   // renk korlugu deseni govdede/cekirdekte kalir
-        }
-        K[0].appendChild(ln);
+      var stroke=(sg.c==='W')?INK():COLOF(sg.c);
+      var ln=el('line',{x1:px(sg.x1),y1:px(sg.y1),x2:px(sg.x2),y2:px(sg.y2),
+        stroke:stroke,'stroke-width':(sg.c==='W'?9:7),'stroke-linecap':'round',opacity:.9});
+      ln.style.color=stroke;          // tahta paketleri (neon) parlamayi bu renkten alir
+      if(sg.c==='W') ln.setAttribute('data-r','w');
+      if(state.shapes&&sg.c!=='W'&&DASH[sg.c]!=='none')ln.setAttribute('stroke-dasharray',DASH[sg.c]);
+      if(zafer){
+        // Akis efekti: cizgiyi dash ile gizleyip acarak "ilerliyor" hissi ver.
+        var uz=Math.abs(px(sg.x2)-px(sg.x1))+Math.abs(px(sg.y2)-px(sg.y1))+2;
+        ln.setAttribute('stroke-dasharray',uz);
+        ln.style.setProperty('--uz',uz);
+        ln.setAttribute('class','akan');
+        ln.style.animationDelay=(i*akSure).toFixed(3)+'s';
+      } else {
+        ln.setAttribute('class','isin');
+        ln.style.animationDelay=(-(i%9)*0.21).toFixed(2)+'s';
       }
-      // aynaya ya da prizmaya carpan noktada kisa parlama
-      if(sg.x2>=0&&sg.y2>=0&&sg.x2<N&&sg.y2<N){
-        var ec=cellAt(sg.x2,sg.y2);
-        if(state.mirrors[sg.x2+','+sg.y2] || (ec && ec.t===PRISM)) flareler.push([px(sg.x2),px(sg.y2),rc]);
-      }
-    }
-    svg.appendChild(gIsin);
-    for(var fi=0;fi<flareler.length;fi++){
-      var fl=flareler[fi];
-      svg.appendChild(el('circle',{cx:fl[0],cy:fl[1],r:30,fill:isikGrad(fl[2]),opacity:.85}));
+      svg.appendChild(ln);
     }
     state._akToplam = zafer ? akToplam+0.24 : 0;   // akis penceresi + son cizginin suresi
     for(var y2=0;y2<N;y2++)for(var x2=0;x2<N;x2++){
       var c=cellAt(x2,y2), cx=px(x2), cy=px(y2);
       if(c.t===WALL){
-        var _w3=ik3Tahta()?ik3Res('cube',zWall,1,x2*SZ+7,y2*SZ+7,SZ-14,SZ-14):null;
-        svg.appendChild(_w3||el('rect',{x:x2*SZ+8,y:y2*SZ+8,width:SZ-16,height:SZ-16,rx:6,fill:zWall}));
+        var _w3=ik3Tahta()?ik3Res('cube',T.frame,1,x2*SZ+7,y2*SZ+7,SZ-14,SZ-14):null;
+        svg.appendChild(_w3||el('rect',{x:x2*SZ+8,y:y2*SZ+8,width:SZ-16,height:SZ-16,rx:6,fill:T.frame}));
       }
       else if(c.t===HOLE){
         // SOLUCAN DELIGI: cift olanlar AYNI renkte. Boylece hangisi hangisine
@@ -5328,11 +5258,16 @@
         }
       }
       else if(c.t===SOURCE){
-        // KAYNAK: koyu govde icinde parlayan lamba (siyah top degil: isik kaynagi aydinlik olur)
-        svg.appendChild(el('rect',{x:x2*SZ+9,y:y2*SZ+9,width:SZ-18,height:SZ-18,rx:16,
-          fill:hexKar(zWall,ISIK_KOYU,.35),stroke:'#0E1218','stroke-opacity':.45,'stroke-width':3}));
-        svg.appendChild(el('circle',{cx:cx,cy:cy,r:44,fill:isikGrad(ISIK_BEYAZ),opacity:.9}));
-        svg.appendChild(el('circle',{cx:cx,cy:cy,r:13,fill:'#FFFFFF','class':'kaynakIc'}));
+        var _s1=ik3Tahta()?ik3Res('cube',T.frame,1,x2*SZ+10,y2*SZ+10,SZ-20,SZ-20):null;
+        if(_s1){
+          svg.appendChild(_s1);
+          svg.appendChild(ik3Res('cube',T.cell,1,x2*SZ+19,y2*SZ+19,SZ-38,SZ-38));
+          svg.appendChild(ik3Res('sphere',INK(),1,cx-19,cy-19,38,38,'kaynakIc'));
+          svg.appendChild(el('circle',{cx:cx-6,cy:cy-7,r:4,fill:'#fff',opacity:.35}));
+        } else {
+          svg.appendChild(el('rect',{x:x2*SZ+10,y:y2*SZ+10,width:SZ-20,height:SZ-20,rx:8,fill:T.cell,stroke:T.frame,'stroke-width':5}));
+          svg.appendChild(el('circle',{cx:cx,cy:cy,r:17,fill:INK(),'class':'kaynakIc'}));
+        }
       } else if(c.t===PRISM){
         if(c.ayr){
           // AYRISTIRICI PRIZMA. Renkli isigi iki renge ayirir.
@@ -5340,7 +5275,7 @@
           // Sekil farki renkten once okunur - renk korlugu ayarindan bagimsiz calisir.
           svg.appendChild(el('polygon',{
             points:cx+','+(cy-34)+' '+(cx+34)+','+cy+' '+cx+','+(cy+34)+' '+(cx-34)+','+cy,
-            fill:'url(#prGlass)',stroke:'#EAF2F8','stroke-width':6,'stroke-linejoin':'round'}));
+            fill:T.cell,stroke:INK(),'stroke-width':7,'stroke-linejoin':'round'}));
           var _pa=ik3Tahta()?ik3Res('cube','#FFFFFF',.7,cx-24,cy-24,48,48,null,45):null; if(_pa) svg.appendChild(_pa);
           // Ic cizgi: ikiye ayirdigini anlatir
           svg.appendChild(el('line',{x1:cx-16,y1:cy,x2:cx+16,y2:cy,
@@ -5357,7 +5292,7 @@
           }
         } else {
           svg.appendChild(el('polygon',{points:cx+','+(cy-32)+' '+(cx+32)+','+(cy+28)+' '+(cx-32)+','+(cy+28),
-            fill:'url(#prGlass)',stroke:'#EAF2F8','stroke-width':6,'stroke-linejoin':'round'}));
+            fill:T.cell,stroke:INK(),'stroke-width':7,'stroke-linejoin':'round'}));
           var _pt=ik3Tahta()?ik3Res('tri','#FFFFFF',.7,cx-33,cy-35,66,66):null; if(_pt) svg.appendChild(_pt);
           // uc renk noktasi: prizmanin O TAHTADA hangi renkleri urettigini gosterir
           var pcd=state.prismColors||['R','G','B'];
@@ -5369,7 +5304,6 @@
       } else if(c.t===CRYSTAL){
         var on=!!sim.lit[c.id], col=COLOF(c.c);
         var ks=(ik3Tahta()&&kristalSekli3(c.c,cx,cy,col,on))||kristalSekli(c.c,cx,cy,col,on);
-        if(!on && ks.tagName!=='g'){ ks.setAttribute('fill',col); ks.setAttribute('fill-opacity','.16'); }  // sonuk: bos ama renkli cam
         if(on){
           // Zaferde kristaller isin akisi bitince SIRAYLA yanar
           var sira=state.crystals.map(function(q){return q.id;}).indexOf(c.id);
@@ -5379,10 +5313,7 @@
           var hl=el('circle',{cx:cx,cy:cy,r:38,fill:'none',stroke:col,'stroke-width':3,
             opacity:.45,'class':'halka'});
           hl.style.animationDelay=gec.toFixed(2)+'s';
-          // yanan kristal cevresini aydinlatir (radyal isik, filtresiz)
-          var kg=el('circle',{cx:cx,cy:cy,r:48,fill:isikGrad(col),opacity:.7,'class':'halka'});
-          kg.style.animationDelay=gec.toFixed(2)+'s';
-          svg.appendChild(kg); svg.appendChild(ks); svg.appendChild(hl);
+          svg.appendChild(ks); svg.appendChild(hl);
         } else svg.appendChild(ks);
       }
       // dongu patlamasi: isik kendi uzerine kapandiginda
@@ -5400,15 +5331,15 @@
       }
       var m=state.mirrors[x2+','+y2];
       if(m){
-        // AYNA: ince celik serit (gumus gradyan + kenar + parlak cizgi), 45 derece. Tahta cubuk degil.
-        var ay=el('g',{}), ayi=el('g',{transform:'rotate('+(m==='/'?-45:45)+' '+cx+' '+cy+')'});
-        ayi.appendChild(el('rect',{x:cx-46,y:cy-5,width:92,height:19,rx:9.5,fill:'#000','fill-opacity':.38}));
-        ayi.appendChild(el('rect',{x:cx-46,y:cy-9.5,width:92,height:19,rx:9.5,fill:'url(#prSteel)',
-          stroke:'#1E252D','stroke-width':2.5}));
-        ayi.appendChild(el('line',{x1:cx-37,y1:cy-4.5,x2:cx+37,y2:cy-4.5,stroke:'#FFFFFF','stroke-width':2.6,
-          'stroke-linecap':'round',opacity:.9}));
-        ay.appendChild(ayi);
-        if(state._sonAyna===(x2+','+y2))ay.setAttribute('class','yeniAyna');   // animasyon dis grupta: donus ic grupta kalir
+        var a=(m==='/')?[x2*SZ+18,y2*SZ+SZ-18,x2*SZ+SZ-18,y2*SZ+18]:[x2*SZ+18,y2*SZ+18,x2*SZ+SZ-18,y2*SZ+SZ-18];
+        var ay, _mp=null;
+        if(ik3Tahta()){
+          var _len=Math.sqrt((a[2]-a[0])*(a[2]-a[0])+(a[3]-a[1])*(a[3]-a[1]))+12;
+          _mp=ik3Res('pill',T.frame,1,(a[0]+a[2])/2-_len/2,(a[1]+a[3])/2-31,_len,62,null,(m==='/')?-45:45);
+        }
+        if(_mp){ ay=el('g',{}); ay.appendChild(_mp); }
+        else ay=el('line',{x1:a[0],y1:a[1],x2:a[2],y2:a[3],stroke:T.frame,'stroke-width':13,'stroke-linecap':'round'});
+        if(state._sonAyna===(x2+','+y2))ay.setAttribute('class','yeniAyna');
         svg.appendChild(ay);
       }
     }
