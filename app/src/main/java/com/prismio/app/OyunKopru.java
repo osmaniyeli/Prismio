@@ -153,6 +153,56 @@ public class OyunKopru {
         if (odeme != null) { odeme.kapat(); odeme = null; }
     }
 
+    // --- Siralama (0.13): Supabase RPC, yalniz beyaz listedeki 5 fonksiyon ---
+    private static final java.util.Set<String> TAKMA_FN = new java.util.HashSet<>(java.util.Arrays.asList(
+            "oyuncu_kaydet", "oyuncu_guncelle", "ad_degistir", "siralama", "oyuncu_sil"));
+
+    private String takmaAdres() { return etkinlik.getString(R.string.siralama_adres).trim(); }
+    private String takmaAnahtar() { return etkinlik.getString(R.string.siralama_anahtar).trim(); }
+
+    /** Adres ve anahtar doluysa true; degilse JS siralamayi hic gostermez. */
+    @JavascriptInterface
+    public boolean takmaHazir() { return !takmaAdres().isEmpty() && !takmaAnahtar().isEmpty(); }
+
+    /** JS: {id, fn, arg}. Sonuc: window.__takmaSonuc(id, "ok"|"ag"|"hata", govdeMetni). */
+    @JavascriptInterface
+    public void takmaIstek(final String json) {
+        if (!takmaHazir()) return;
+        final String id, fn, govde;
+        try {
+            JSONObject o = new JSONObject(json);
+            id = o.getString("id");
+            fn = o.getString("fn");
+            govde = o.getJSONObject("arg").toString();
+        } catch (Exception e) { return; }
+        if (!TAKMA_FN.contains(fn)) { takmaSonuc(id, "hata", "{}"); return; }
+        new Thread(() -> {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(takmaAdres() + "/rest/v1/rpc/" + fn).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(10000);
+                c.setRequestMethod("POST");
+                c.setRequestProperty("Content-Type", "application/json");
+                c.setRequestProperty("apikey", takmaAnahtar());
+                c.setRequestProperty("Authorization", "Bearer " + takmaAnahtar());
+                c.setDoOutput(true);
+                c.getOutputStream().write(govde.getBytes(StandardCharsets.UTF_8));
+                int kod = c.getResponseCode();
+                java.io.InputStream ak = kod < 400 ? c.getInputStream() : c.getErrorStream();
+                java.io.ByteArrayOutputStream tampon = new java.io.ByteArrayOutputStream();
+                if (ak != null) { byte[] b = new byte[4096]; int n; while ((n = ak.read(b)) > 0 && tampon.size() < 65536) tampon.write(b, 0, n); }
+                takmaSonuc(id, kod < 400 ? "ok" : "hata", tampon.toString("UTF-8"));
+            } catch (IOException e) {
+                takmaSonuc(id, "ag", "{}");
+            } finally { if (c != null) c.disconnect(); }
+        }, "takma-istek").start();
+    }
+
+    private void takmaSonuc(String id, String kod, String govde) {
+        jsCagir("window.__takmaSonuc && window.__takmaSonuc(" + metinKacir(id) + "," + metinKacir(kod) + "," + metinKacir(govde) + ")");
+    }
+
     // --- JavaScript'e geri haber verme ---
     private void jsCagir(final String js) {
         if (web == null) return;

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SIRALAMA SUNUCUSU (Supabase "prismio" projesi)
+  Anahtar "anon" (acik) anahtardir, gizli degildir: tablolara dogrudan erisim RLS ile kapali,
+  yalniz supabase/001_siralama.sql'deki 5 fonksiyon (oyuncu_kaydet, oyuncu_guncelle, ad_degistir, siralama, oyuncu_sil) acik.
+  Adres veya anahtar BOSSA siralama oyunda hic gorunmez.
+-->
+<resources>
+    <string name="siralama_adres" translatable="false">https://zgizyjqrflcglykswbot.supabase.co</string>
+    <string name="siralama_anahtar" translatable="false">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnaXp5anFyZmxjZ2x5a3N3Ym90Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MjE0MjcsImV4cCI6MjExMTM5NzQyN30.uHaql_zxOLPrqkG-nm5tSDJggg-Aa6K2rTmEuxvbKWM</string>
+</resources>
