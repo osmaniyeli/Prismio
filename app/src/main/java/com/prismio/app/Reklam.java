@@ -65,6 +65,7 @@ public class Reklam {
     private FrameLayout bannerKutu;
     private AdView banner;
     private boolean bannerIstendi = false;
+    private boolean bannerYuklendi = false;
 
     public Reklam(Activity etkinlik, Geri geri) {
         this.etkinlik = etkinlik;
@@ -213,17 +214,19 @@ public class Reklam {
                 int genislikDp = (int) (dm.widthPixels / dm.density);
                 banner.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(etkinlik, genislikDp));
                 banner.setAdListener(new AdListener() {
-                    @Override public void onAdLoaded() { if (bannerIstendi) bannerKutu.setVisibility(View.VISIBLE); }
+                    @Override public void onAdLoaded() { bannerYuklendi = true; if (bannerIstendi) bannerKutu.setVisibility(View.VISIBLE); }
                     @Override public void onAdFailedToLoad(@NonNull LoadAdError h) {
+                        bannerYuklendi = false;
                         Log.w(ETIKET, "banner yuklenemedi: " + h.getMessage());
                         bannerKutu.setVisibility(View.GONE);      // bos serit birakma
+                        bannerKutu.postDelayed(() -> { if (banner != null) banner.loadAd(new AdRequest.Builder().build()); }, 60_000);
                     }
                 });
                 bannerKutu.removeAllViews();
                 bannerKutu.addView(banner);
                 banner.loadAd(new AdRequest.Builder().build());
-            } else {
-                bannerKutu.setVisibility(View.VISIBLE);
+            } else if (bannerYuklendi) {
+                bannerKutu.setVisibility(View.VISIBLE);       // yuklenmemisse bos serit gosterme; AdView kendi yeniler
             }
         } catch (Throwable t) {
             Log.w(ETIKET, "banner acilamadi", t);

@@ -79,6 +79,9 @@ public class Odeme {
     private boolean bagli = false;
     private boolean sahip = false;
     private boolean dogrulandi = false;
+    private boolean baglaniyor = false;
+    /** Plus alma akisi acik: "zaten sahipsin" donerse oyuna basari bildirilsin, odeme penceresi takilmasin. */
+    private boolean plusBekliyor = false;
 
     /** Oyun tarafina haber vermek icin. */
     public interface Geri {
@@ -117,10 +120,12 @@ public class Odeme {
     }
 
     private void baglan() {
-        if (istemci == null) return;
+        if (istemci == null || baglaniyor) return;
+        baglaniyor = true;
         istemci.startConnection(new BillingClientStateListener() {
             @Override
             public void onBillingSetupFinished(@NonNull BillingResult sonuc) {
+                baglaniyor = false;
                 bagli = (sonuc.getResponseCode() == BillingClient.BillingResponseCode.OK);
                 if (bagli) {
                     urunBilgisiAl();
@@ -133,7 +138,8 @@ public class Odeme {
 
             @Override
             public void onBillingServiceDisconnected() {
-                bagli = false;      // bir sonraki istekte yeniden baglanilir
+                baglaniyor = false;
+                bagli = false;      // bir sonraki sorguda (uygulamaya donuste) yeniden baglanilir
                 haberVer();
             }
         });
@@ -176,7 +182,11 @@ public class Odeme {
     // ------------------------------------------------------------------
 
     public void satinAlmalariSorgula() {
-        if (istemci == null || !bagli) { haberVer(); return; }
+        if (istemci == null) { haberVer(); return; }
+        // Acilista cevrimdisiydi / Play servisi kopmustu: geri yukleme sessizce
+        // oturum boyu olmasin. Baglanti kurulunca onBillingSetupFinished sorguyu yineler.
+        if (!bagli) { haberVer(); baglan(); return; }
+        if (!urunler.containsKey(PLUS)) urunBilgisiAl();    // fiyatlar acilista gelmediyse tekrar dene
 
         QueryPurchasesParams istek = QueryPurchasesParams.newBuilder()
                 .setProductType(BillingClient.ProductType.INAPP)
@@ -201,6 +211,7 @@ public class Odeme {
             sahip = plusVar;
             dogrulandi = true;
             haberVer();
+            if (plusVar && plusBekliyor) { plusBekliyor = false; geri.sonuc(true, null); }
         });
     }
 
@@ -231,8 +242,13 @@ public class Odeme {
                 .setProductDetailsParamsList(Collections.singletonList(
                         BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd).build()))
                 .build();
+        plusBekliyor = plus;
         BillingResult sonuc = istemci.launchBillingFlow(etkinlik, akis);
-        if (sonuc.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+        int kod = sonuc.getResponseCode();
+        if (kod == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            satinAlmalariSorgula();      // Plus: geri gelir ve basari bildirilir; tuketilmemis urun: teslim edilir
+        } else if (kod != BillingClient.BillingResponseCode.OK) {
+            plusBekliyor = false;
             sonucBildir(urunId, false, "Satın alma ekranı açılamadı.");
         }
     }
@@ -248,6 +264,7 @@ public class Odeme {
      */
     private void satinAlmaGuncellendi(BillingResult sonuc, List<Purchase> liste) {
         int kod = sonuc.getResponseCode();
+        if (kod != BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) plusBekliyor = false;
 
         if (kod == BillingClient.BillingResponseCode.OK && liste != null) {
             for (Purchase sa : liste) {
