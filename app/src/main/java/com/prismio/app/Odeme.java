@@ -1,6 +1,10 @@
 package com.prismio.app;
 
 import android.app.Activity;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -140,6 +144,7 @@ public class Odeme {
             public void onBillingServiceDisconnected() {
                 baglaniyor = false;
                 bagli = false;      // bir sonraki sorguda (uygulamaya donuste) yeniden baglanilir
+                dogrulandi = false; // eski cevapla "satin alma yok" denmesin
                 haberVer();
             }
         });
@@ -225,6 +230,8 @@ public class Odeme {
     public void satinAl(String urunId) {
         boolean plus = PLUS.equals(urunId);
         if (!TUM_URUNLER.contains(urunId)) return;
+        // Hic ag yokken Play "Yukleniyor" carkinda kalir: oyun kendisi soylesin ("AG_YOK" -> oyunda cevrili mesaj).
+        if (!(plus && sahip) && !agVar()) { sonucBildir(urunId, false, "AG_YOK"); return; }
         if (istemci == null || !bagli) {
             sonucBildir(urunId, false, "Google Play'e bağlanılamadı.");
             baglan();
@@ -251,6 +258,16 @@ public class Odeme {
             plusBekliyor = false;
             sonucBildir(urunId, false, "Satın alma ekranı açılamadı.");
         }
+    }
+
+    /** Yalniz TAMAMEN cevrimdisiyi yakalar (aktif ag yok); ag var ama internet yoksa Play kendi hatasini verir. */
+    private boolean agVar() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) etkinlik.getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network n = cm.getActiveNetwork();
+            NetworkCapabilities c = (n == null) ? null : cm.getNetworkCapabilities(n);
+            return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Throwable t) { return true; }      // emin degilsek engelleme
     }
 
     private void sonucBildir(String urunId, boolean ok, String mesaj) {

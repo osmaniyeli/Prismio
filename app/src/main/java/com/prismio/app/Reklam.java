@@ -169,6 +169,7 @@ public class Reklam {
         final boolean[] kazandi = {false};
         RewardedAd r = reklam;
         reklam = null;                   // ayni reklam iki kez gosterilemez
+        if (geri != null) geri.durumDegisti();   // JS "hazir degil" gorsun; yenisi yuklenince true'ya donup arayuz geri gelsin
         r.setFullScreenContentCallback(new FullScreenContentCallback() {
             @Override
             public void onAdDismissedFullScreenContent() {

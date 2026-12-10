@@ -69,6 +69,30 @@ let bad = 0; const chk = (k, v) => { if (!v) bad++; console.log((v ? 'OK   ' : '
   // 5) Satin alma sonrasi: banner hemen kalkar
   await p.evaluate(() => { window.__plusDurum(false, null, true, true); window.__log.length = 0; window.__plusSonuc(true, null); });
   chk('Plus satin alindi: banner hemen kapandi', (await log()).slice(-1)[0] === 'banner:false' && (await kayit()).plus === true);
+
+  // 6) Geri yukle: Play "yok" derse mesaj; "var" derse tesekkur. Cevrimdisi mesaji. Dunyam sayaci kapiyla ayni.
+  await p.evaluate(() => { window.__plusDurum(false, null, true, true); });   // Plus yok
+  await p.evaluate(() => document.getElementById('rozParaMg').click()); await bekle(600);
+  const gy = await p.$('#ikPlusGeri');
+  chk('Isik ekraninda "geri yukle" dugmesi var', !!gy);
+  if (gy) {
+    await p.evaluate(() => document.getElementById('ikPlusGeri').click()); await bekle(200);
+    await p.evaluate(() => window.__plusDurum(false, '₺99,99', true, true)); await bekle(200);
+    const m1 = await p.evaluate(() => document.body.innerText);
+    chk('geri yukle: bulunamadi mesaji gorundu', /bulunamad/.test(m1));
+  }
+  await p.evaluate(() => { window.__urunSonuc('isik_100', false, 'AG_YOK'); }); await bekle(200);
+  chk('cevrimdisi satin alma: "Baglanilamadi" mesaji', /Bağlanılamadı/.test(await p.evaluate(() => document.body.innerText)));
+  // 7) Dunyam tanitimi: sayac kapiyla ayni (gunluk sayac degil, toplam)
+  const p2 = await (await b.createBrowserContext()).newPage();
+  await p2.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
+  await p2.evaluateOnNewDocument(() => {
+    localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 8, enYuksek: 8, toplamCozulen: 7, sayac: { cozulen: 1 }, nasilGordu: 1, ogreticiBitti: 1, coins: 50, lives: 5, ayar: { dil: 'tr', animasyon: false, parcacik: false, otoGec: false } }));
+  });
+  await p2.goto('file:///' + html, { waitUntil: 'load' }); await bekle(1500);
+  await p2.evaluate(() => { const e = document.getElementById('btnDunya'); e.hidden = false; e.click(); }); await bekle(700);
+  const dt = await p2.evaluate(() => { const e = document.querySelector('#dunyaTanitim .dt-sayi'); return e ? e.textContent.trim() : null; });
+  chk('Dunyam tanitim sayaci toplam cozulene gore (7 / 100): ' + dt, !!dt && /^7 \/ 100/.test(dt));
   chk('sayfa hatasi yok', p.hata.length === 0);
   if (p.hata.length) console.log(p.hata.join('\n'));
   await b.close();
