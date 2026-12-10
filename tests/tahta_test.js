@@ -10,7 +10,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('"Ayna yerlestir" dugmesi gorunmuyor', await p.evaluate(()=>{const e=document.getElementById('btnYerlestir'); return !e || getComputedStyle(e).display==='none';}));
   chk('alt yazisi ("Bir kare sec...") gorunmuyor', await p.evaluate(()=>{const e=document.getElementById('ogYuvaAlt'); return !e || getComputedStyle(e).display==='none';}));
   chk('"Tum kristalleri aydinlat." gorunmuyor', await p.evaluate(()=>{const e=document.querySelector('#ek-oyun .og-hedef-yazi'); return !e || getComputedStyle(e).display==='none';}));
-  chk('hedef gostergesi (kristal noktalari, N/M yandi) hala gorunuyor', await p.evaluate(()=>{const e=document.getElementById('hedefler'); return e.offsetParent!==null && /yandı/.test(e.textContent);}));
+  chk('hedef gostergesi (kristal sekilleri) gorunuyor, N/M yazisi yok', await p.evaluate(()=>{const e=document.getElementById('hedefler'); return e.offsetParent!==null && e.querySelectorAll('[data-id]').length>0 && !/yandı/.test(e.textContent);}));
   chk('"N ayna kaldi. Isigi yonlendir." yok (yonlendirme satiri bos)', await p.evaluate(()=>!/ayna kaldı|Işığı yönlendir/.test(document.getElementById('ipucu').textContent)));
   chk('kalan ayna sayisi sol kutuda duruyor (x N)', await p.evaluate(()=>/×\s*\d+/.test(document.getElementById('ogKalan').textContent)));
   // bir bos kareye dokun -> ayna, tekrar -> donsun, tekrar -> kalksin
