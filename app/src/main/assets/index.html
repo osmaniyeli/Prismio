@@ -2544,6 +2544,13 @@
   #ek-oyun .og-et-kutu{display:flex;flex-direction:column;align-items:center;gap:1px}
   /* altta banner reklam icin bos yer birakilir (320x50 siger) */
   #ek-oyun .oyunalt::after{content:"";grid-column:1/-1;height:56px}
+  /* alt dugmeler: icerik kareye sigsin (simge 26px, yazi .68rem tek satir) */
+  #ek-oyun .og-arac-btn{gap:3px;padding:6px 3px;font-size:.68rem;overflow:hidden}
+  #ek-oyun .og-arac-btn .og-ikyer{height:26px}
+  #ek-oyun .og-arac-btn .og-ikyer svg,#ek-oyun .og-arac-btn .og-ikyer img{width:26px;height:26px}
+  #ek-oyun .og-arac-btn .og-et,#ek-oyun .og-arac-btn .og-et-kutu .og-et{display:block;max-width:100%;font-size:.68rem;line-height:1.15;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;hyphens:none}
+  #ek-oyun .og-alt-et{font-size:.6rem;line-height:1}
   @media (max-height:760px){
     #ek-oyun .oyunalt{gap:8px;margin-top:10px}
     #ek-oyun .og-ayna-karo{min-height:48px;padding:6px 11px}
@@ -10384,10 +10391,10 @@
     var hak=ipucuHakki(), kalan=Math.max(0,hak-(state._ipucuSayi||0));
     var e=$('ogIpucuEt');
     if(e) e.innerHTML='<span class="og-et">'+htmlKacir(T('ipucu'))+'</span><span class="og-alt-et">'+
-      (kalan>0 ? htmlKacir(T('og_bedava')) : (IPUCU.isikBedel+' '+ogSvg('gunes',11))) +'</span>';
+      (kalan>0 ? htmlKacir(T('og_bedava')) : ogSvg('gunes',11)) +'</span>';
     var y=$('ogYeniEt');
     if(y) y.innerHTML='<span class="og-et">'+htmlKacir(T('og_yeni'))+'</span>'+
-      (state.plus ? '' : '<span class="og-alt-et can">1 '+ogSvg('kalp',11)+'</span>');
+      (state.plus ? '' : '<span class="og-alt-et can">'+ogSvg('kalp',11)+'</span>');
   }
 
   // ---------- hud: baslik, hedef noktalari, secim, arac satiri ----------
