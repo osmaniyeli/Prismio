@@ -10,6 +10,9 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('"Ayna yerlestir" dugmesi gorunmuyor', await p.evaluate(()=>{const e=document.getElementById('btnYerlestir'); return !e || getComputedStyle(e).display==='none';}));
   chk('alt yazisi ("Bir kare sec...") gorunmuyor', await p.evaluate(()=>{const e=document.getElementById('ogYuvaAlt'); return !e || getComputedStyle(e).display==='none';}));
   chk('"Tum kristalleri aydinlat." gorunmuyor', await p.evaluate(()=>{const e=document.querySelector('#ek-oyun .og-hedef-yazi'); return !e || getComputedStyle(e).display==='none';}));
+  for (const h of [680,740]) { await p.setViewport({width:360,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true}); await bekle(500);
+    chk('ipucu satiri tahtanin altina binmiyor (360x'+h+')', await p.evaluate(()=>{const t=document.getElementById('tahtakutu').getBoundingClientRect().bottom, i=document.getElementById('ipucu').getBoundingClientRect().top; return i>=t;})); }
+  await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true}); await bekle(500);
   chk('hedef gostergesi (kristal sekilleri) gorunuyor, N/M yazisi yok', await p.evaluate(()=>{const e=document.getElementById('hedefler'); return e.offsetParent!==null && e.querySelectorAll('[data-id]').length>0 && !/yandı/.test(e.textContent);}));
   chk('"N ayna kaldi. Isigi yonlendir." yok (yonlendirme satiri bos)', await p.evaluate(()=>!/ayna kaldı|Işığı yönlendir/.test(document.getElementById('ipucu').textContent)));
   chk('kalan ayna sayisi sol kutuda duruyor (x N)', await p.evaluate(()=>/×\s*\d+/.test(document.getElementById('ogKalan').textContent)));

@@ -1645,7 +1645,7 @@
 
   /* --- tahta cercevesi: acik kagit tepsi, yuvarlak kose, ince ic izgara --- */
   #ek-oyun .tahta-alan{max-height:calc(min(100cqw,460px) + var(--og-ek) + 6px)}
-  #ek-oyun .tahtakutu{width:min(100cqw, calc(100cqh - 6px));max-width:460px;padding:10px 12px 8px;border-radius:22px}
+  #ek-oyun .tahtakutu{width:min(100cqw, calc(100cqh - var(--og-ek) - 6px));max-width:460px;padding:10px 12px 8px;border-radius:22px}
   html:not([data-tahta="aurora"]) #ek-oyun .tahtakutu{background:var(--og-bosluk)}
   html[data-tahta="klasik"] #ek-oyun .tahtakutu:not(.buyuk){border:1.5px solid var(--tahta-grid);box-shadow:0 4px 0 var(--tahta-frame)}
   #ek-oyun .og-sayilar{display:grid;grid-template-columns:repeat(var(--n,5),1fr);height:18px;align-items:center;
