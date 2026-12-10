@@ -1604,9 +1604,6 @@
   #ek-oyun .og-can .og-ik{color:var(--kirmizi)}
   #ek-oyun .og-max{font-weight:800;color:var(--metin-soft)}
   #ek-oyun .og-max[hidden]{display:none}
-  #ek-oyun .og-rutbe{flex:1 1 auto;background:var(--og-nane);font-size:.78rem;letter-spacing:.07em;text-transform:uppercase}
-  @media (max-width:400px){ #ek-oyun .og-rutbe{padding:0 8px;gap:4px;letter-spacing:.03em;font-size:.72rem} #ek-oyun .og-roz{padding-left:10px;padding-right:10px} }
-  #ek-oyun .og-rutbe .ra{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #ek-oyun .og-isik{background:var(--og-sari)}
 
   /* --- baslik satiri --- */
@@ -1615,10 +1612,7 @@
   #ek-oyun .og-geri{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--yuzey);
     border:1.5px solid color-mix(in srgb,var(--metin) 30%,transparent);box-shadow:none;color:var(--metin);padding:0}
   #ek-oyun .og-geri:active{transform:translateY(2px)}
-  #ek-oyun .og-dur{flex:0 0 auto;width:44px;height:44px;border:0;background:none;color:var(--metin);
-    display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;padding:0}
-  #ek-oyun .og-dur:active{background:var(--zemin-alt)}
-  #ek-oyun .og-dur:focus-visible,#ek-oyun .og-arac-btn:focus-visible{outline:3px solid var(--metin);outline-offset:2px}
+  #ek-oyun .og-arac-btn:focus-visible{outline:3px solid var(--metin);outline-offset:2px}
   #ek-oyun #bolumBas{flex:1 1 auto;min-width:0;text-align:left;margin:0}
   #ek-oyun #bolumNo{font-size:.66rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
     color:var(--metin-soft);line-height:1.25;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1708,7 +1702,7 @@
   #ek-oyun .og-yerlestir .og-ik{stroke-width:2.4}
   #ek-oyun .og-yuva-alt{margin-top:11px;text-align:center;font-size:.6rem;font-weight:800;letter-spacing:.12em;
     text-transform:uppercase;color:var(--metin-soft);line-height:1.3;min-height:12px}
-  html.ogr #ek-oyun #btnYerlestir,html.ogr #ek-oyun .og-yuva-alt,html.ogr #ek-oyun .og-dur{display:none}
+  html.ogr #ek-oyun #btnYerlestir,html.ogr #ek-oyun .og-yuva-alt{display:none}
   html.ogr #ek-oyun .oyunalt{justify-content:flex-start;gap:8px}
   html.ogr #ek-oyun .oyunalt .og-arac-btn{flex:0 1 82px}
 
@@ -6172,26 +6166,6 @@
     else g='<circle cx="8" cy="8" r="6.5"/>';
     return '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="'+r+'">'+g+'</svg>';
   }
-  function hedefleriCiz(sim){
-    var h=$('hedefler'); h.innerHTML='';
-    var sayac={},yanan={};
-    state.crystals.forEach(function(c){
-      sayac[c.c]=(sayac[c.c]||0)+1;
-      if(sim.lit[c.id])yanan[c.c]=(yanan[c.c]||0)+1;
-    });
-    Object.keys(sayac).forEach(function(col){
-      var v=yanan[col]||0, t=sayac[col], ok=(v===t);
-      var e=document.createElement('div');
-      e.className='hedef'+(ok?' tamam':'');
-      // Sekil gostergeleri aciksa rozet de kristalin SEKLINI gosterir:
-      // renk korlugu olan oyuncu hedefi tahtadaki kristalle eslestirebilsin.
-      e.innerHTML=(state.shapes ? hedefSekil(col) :
-        '<span style="width:13px;height:13px;border-radius:3px;display:inline-block;'+
-        'background:'+COLOF(col)+'"></span>')+'<span class="tnum">'+v+'/'+t+'</span>';
-      h.appendChild(e);
-    });
-  }
-
   // ===================== ÇİZİM SONRASI ARAYÜZ =====================
   function updateHud(sim){
     var kullanilan=Object.keys(state.mirrors).length;
@@ -6212,7 +6186,6 @@
     ba.setAttribute('aria-label', T('ayna_kullandin',{k:kullanilan,e:(state.best||0)}));
     $('tahtakutu').className='tahtakutu'+(mile?' buyuk':'')+(state.bitti?' kilitli':'');
     ['btnSifirla','btnIpucu'].forEach(function(id){ var e=$(id); if(e)e.disabled=!!state.bitti; });
-    hedefleriCiz(sim);
 
     var boom=0; for(var bk in sim.booms)boom++;
     var ip=$('ipucu');
@@ -10423,7 +10396,7 @@
     // hedef: kristal basina sekil; yanince ici animasyonla dolar (eleman korunur, yalniz sinif degisir)
     var tot=state.crystals.length, hd=$('hedefler');
     var imza=(state.shapes?'s':'d')+'|'+state.crystals.map(function(c){return c.id+':'+c.c;}).join(',');
-    if(hd.getAttribute('data-imza')!==imza){
+    if(hd.getAttribute('data-imza')!==imza || !hd.querySelector('.og-noktalar')){
       var hh='<span class="og-noktalar" aria-hidden="true">';
       state.crystals.forEach(function(c){ hh+=ogNokta(c.c,c.id); });
       hd.innerHTML=hh+'</span>'; hd.setAttribute('data-imza',imza);
