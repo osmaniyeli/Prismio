@@ -6,7 +6,7 @@ let bad = 0; const chk = (k, v) => { if (!v) bad++; console.log((v ? 'OK   ' : '
 (async () => {
   const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: 'new', args: ['--no-sandbox'] });
   async function harita(enYuksek) {
-    const seed = { _v: 2, level: enYuksek, enYuksek, nasilGordu: 1, ogreticiBitti: 1, coins: 100, lives: 5, toplamCozulen: enYuksek - 1, ayar: { dil: '', animasyon: true, parcacik: false, otoGec: false } };
+    const seed = { _v: 2, level: enYuksek, enYuksek, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 100, lives: 5, toplamCozulen: enYuksek - 1, ayar: { dil: '', animasyon: true, parcacik: false, otoGec: false } };
     const ctx = await b.createBrowserContext(); const p = await ctx.newPage();
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     p.hata = []; p.on('pageerror', e => p.hata.push(e.message));

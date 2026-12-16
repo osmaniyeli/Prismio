@@ -7,7 +7,7 @@ let sorun=0;
     const ctx=await b.createBrowserContext(); const p=await ctx.newPage(); await p.setViewport({width:360,height:640,deviceScaleFactor:1,isMobile:true,hasTouch:true});
     const hata=[]; p.on('pageerror',e=>hata.push(e.message));
     const eski=Date.now()-8*864e5;
-    await p.evaluateOnNewDocument((d,e)=>{ localStorage.setItem('prismio_v2',JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11})); localStorage.setItem('prismio_dil',d); localStorage.setItem('prismio_gb',JSON.stringify({ilk:e,son:e}));
+    await p.evaluateOnNewDocument((d,e)=>{ localStorage.setItem('prismio_v2',JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11})); localStorage.setItem('prismio_dil',d); localStorage.setItem('prismio_gb',JSON.stringify({ilk:e,son:e}));
       window.PrismioNative={uygulamaSurumu:function(){return '0.11.3 (1)';},geriBildirimGonder:function(){},playDegerlendir:function(){}}; },dil,eski);
     await p.goto('file:///'+(process.env.OYUN_HTML||'D:/Prismio/Prismio.html'),{waitUntil:'load'}); await bekle(1200);
     const olc=()=>p.evaluate(()=>{ const k=document.querySelector('#katman .kart'); const r=k.getBoundingClientRect(); const bt=[...k.querySelectorAll('button')].filter(x=>x.offsetParent!==null).map(x=>{const q=x.getBoundingClientRect(); return {sol:q.left, sag:q.right, alt:q.bottom, tasma:x.scrollWidth>x.clientWidth+1};}); return {kartTasma:k.scrollWidth>k.clientWidth+1, kartSag:r.right, kartAlt:r.bottom, vw:innerWidth, vh:innerHeight, bt, baslik:document.getElementById('kBaslik').textContent}; });

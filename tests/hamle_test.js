@@ -11,7 +11,7 @@ const GUN = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getM
     await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     p.hata = []; p.on('pageerror', e => p.hata.push(e.message));
     await p.evaluateOnNewDocument((reklam, seed) => {
-      try { localStorage.setItem('prismio_v2', JSON.stringify(Object.assign({ _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: false, parcacik: false, otoGec: false } }, seed || {}))); } catch (e) {}
+      try { localStorage.setItem('prismio_v2', JSON.stringify(Object.assign({ _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: false, parcacik: false, otoGec: false } }, seed || {}))); } catch (e) {}
       window.PrismioNative = { uygulamaSurumu: () => '0.11.4 (1)', geriBildirimGonder() {}, playDegerlendir() {} };
       if (reklam) { window.PrismioNative.reklamHazir = () => true; window.PrismioNative.reklamGoster = () => setTimeout(() => window.__reklamSonuc(true), 60); }
     }, reklam, seed);

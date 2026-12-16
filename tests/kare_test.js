@@ -6,7 +6,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   for(const [w,h] of boyutlar){
     const ctx=await b.createBrowserContext(); const p=await ctx.newPage(); await p.setViewport({width:w,height:h,deviceScaleFactor:2,isMobile:true,hasTouch:true});
     const hata=[]; p.on('pageerror',e=>hata.push(e.message));
-    await p.evaluateOnNewDocument(()=>{ localStorage.setItem('prismio_v2',JSON.stringify({_v:2,level:12,enYuksek:13,nasilGordu:1,ogreticiBitti:1,coins:72,lives:4,toplamCozulen:12})); localStorage.setItem('prismio_dil','tr'); });
+    await p.evaluateOnNewDocument(()=>{ localStorage.setItem('prismio_v2',JSON.stringify({_v:2,level:12,enYuksek:13,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:72,lives:4,toplamCozulen:12})); localStorage.setItem('prismio_dil','tr'); });
     await p.goto('file:///'+(process.env.OYUN_HTML||'D:/Prismio/Prismio.html'),{waitUntil:'load'}); await bekle(1200);
     await p.evaluate(()=>{ pr_level(13); }); await bekle(1200);
     const o=await p.evaluate(()=>{ const e=document.getElementById('ek-oyun'), a=document.querySelector('#ek-oyun .oyunalt'); const r=a.getBoundingClientRect(); const bt=[...document.querySelectorAll('#ek-oyun .og-arac-btn')].map(x=>{const q=x.getBoundingClientRect(); return [Math.round(q.width),Math.round(q.height)];}); const ik=document.querySelector('#ek-oyun .oyunalt'); const sonrasi=getComputedStyle(ik,'::after').height; const sc=document.scrollingElement; return {vh:innerHeight, altaKalan:Math.round(innerHeight-r.bottom), btn:bt, ayrilan:sonrasi, tasma:Math.max(0,sc.scrollHeight-innerHeight), yatay:sc.scrollWidth>innerWidth}; });

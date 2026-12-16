@@ -10,7 +10,7 @@ let bad = 0; const chk = (k, v) => { if (!v) bad++; console.log((v ? 'OK   ' : '
     await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
     p.hata = []; p.on('pageerror', e => p.hata.push(e.message));
     await p.evaluateOnNewDocument((dil, seed) => {
-      try { localStorage.setItem('prismio_v2', JSON.stringify(Object.assign({ _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: false, parcacik: false, otoGec: false } }, seed || {}))); if (dil) localStorage.setItem('prismio_dil', dil); } catch (e) {}
+      try { localStorage.setItem('prismio_v2', JSON.stringify(Object.assign({ _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: false, parcacik: false, otoGec: false } }, seed || {}))); if (dil) localStorage.setItem('prismio_dil', dil); } catch (e) {}
       window.PrismioNative = { uygulamaSurumu: () => '0.12 (1)', geriBildirimGonder() {}, playDegerlendir() {} };
     }, dil, seed);
     await p.goto('file:///' + html, { waitUntil: 'load' }); await bekle(1200);

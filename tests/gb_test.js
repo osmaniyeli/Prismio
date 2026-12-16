@@ -12,12 +12,12 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
         playDegerlendir:function(){ window.__play++; } };
     },seed,gb);
     await p.goto('file:///'+(process.env.OYUN_HTML||'D:/Prismio/Prismio.html'),{waitUntil:'load'}); await bekle(1500); return p; }
-  const seed=JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11});
+  const seed=JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11});
   // ---- A) ayarlar > geri bildirim formu ----
   let p=await yeni(seed);
   await p.evaluate(()=>pr_git('ayar')); await bekle(500);
   chk('ayarlarda "Geri bildirim gonder" dugmesi var', await p.evaluate(()=>{const e=document.getElementById('btnGeriBildirim'); return !!e && e.offsetParent!==null && /Geri bildirim/.test(e.textContent)}));
-  await p.click('#btnGeriBildirim'); await bekle(400);
+  await p.evaluate(()=>document.getElementById('btnGeriBildirim').scrollIntoView({block:'center'})); await p.click('#btnGeriBildirim'); await bekle(400);
   chk('form acildi (baslik + 3 tur + metin kutusu)', await p.evaluate(()=>document.getElementById('katman').classList.contains('acik') && document.getElementById('kBaslik').textContent==='Geri bildirim' && document.querySelectorAll('.gb-chip').length===3 && !!document.querySelector('textarea.gb-metin')));
   // cok kisa metin
   await p.evaluate(()=>{ document.querySelector('.gb-metin').value='a'; document.querySelector('#kBtnler .btn.yesil').click(); }); await bekle(300);
@@ -33,7 +33,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('kuyruk bos (gonderildi)', await p.evaluate(()=>JSON.parse(localStorage.getItem('prismio_gb_kuyruk')||'[]').length===0));
   // ---- internet yok: kuyruga al, sonra gonder ----
   await p.evaluate(()=>{ window.__gbMod='ag'; pr_git('ayar'); }); await bekle(300);
-  await p.click('#btnGeriBildirim'); await bekle(300);
+  await p.evaluate(()=>document.getElementById('btnGeriBildirim').scrollIntoView({block:'center'})); await p.click('#btnGeriBildirim'); await bekle(300);
   await p.evaluate(()=>{ var t=document.querySelector('.gb-metin'); t.value='Internet yokken yazdigim mesaj.'; document.querySelector('#kBtnler .btn.yesil').click(); }); await bekle(900);
   chk('ag yok: mesaj kuyrukta saklandi', await p.evaluate(()=>JSON.parse(localStorage.getItem('prismio_gb_kuyruk')||'[]').length===1));
   chk('ag yok: "saklandi" mesaji gosterildi', await p.evaluate(()=>/saklandı/.test(document.getElementById('_kisaBildirim').textContent)));
@@ -46,7 +46,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
 
   // ---- B) degerlendirme karti ----
   const eski=Date.now()-8*864e5;
-  p=await yeni(JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11}), JSON.stringify({ilk:eski,son:eski}));
+  p=await yeni(JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11}), JSON.stringify({ilk:eski,son:eski}));
   await p.evaluate(()=>{ pr_level(12); }); await bekle(600);
   await p.evaluate(()=>{ pr_solve(); }); await bekle(4200);
   chk('bolum cozuldu: sonuc karti acik', await p.evaluate(()=>document.getElementById('katman').classList.contains('acik')));
@@ -62,7 +62,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('form secilince 30 gun erteleme yazildi', await p.evaluate(()=>{ var g=JSON.parse(localStorage.getItem('prismio_gb')); return g.snooze>Date.now()+29*864e5; }));
   await p.close();
   // Play secenegi
-  p=await yeni(JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11}), JSON.stringify({ilk:eski,son:eski}));
+  p=await yeni(JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11}), JSON.stringify({ilk:eski,son:eski}));
   await p.evaluate(()=>{ pr_level(12); }); await bekle(600); await p.evaluate(()=>{ pr_solve(); }); await bekle(4200);
   await p.evaluate(()=>{ document.getElementById('katman').classList.remove('acik'); pr_git('harita'); }); await bekle(1600);
   await p.evaluate(()=>document.querySelectorAll('#kBtnler .btn')[0].click()); await bekle(400);
@@ -73,7 +73,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('Play sonrasi tekrar kart cikmadi', await p.evaluate(()=>!(document.getElementById('katman').classList.contains('acik') && document.getElementById('katman').getAttribute('data-og')==='gbdeger')));
   await p.close();
   // Simdi degil + 50. seviye kilometre + sik gosterme engeli
-  p=await yeni(JSON.stringify({_v:2,level:50,enYuksek:50,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:49}), JSON.stringify({ilk:Date.now()-3*864e5,son:Date.now()-3*864e5}));
+  p=await yeni(JSON.stringify({_v:2,level:50,enYuksek:50,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:49}), JSON.stringify({ilk:Date.now()-3*864e5,son:Date.now()-3*864e5}));
   await p.evaluate(()=>{ pr_level(50); }); await bekle(600); await p.evaluate(()=>{ pr_solve(); }); await bekle(4200);
   await p.evaluate(()=>{ document.getElementById('katman').classList.remove('acik'); pr_git('harita'); }); await bekle(1600);
   chk('50. seviye (3 gun once sorulmustu): kart acildi', await p.evaluate(()=>document.getElementById('katman').getAttribute('data-og')==='gbdeger' && document.getElementById('katman').classList.contains('acik')));
@@ -84,7 +84,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('sayfa hatasi yok (kart)', p.hata.length===0); if(p.hata.length) console.log(p.hata);
   await p.close();
   // Yeni oyuncu: 7 gun gecmeden kart yok
-  p=await yeni(JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11}), JSON.stringify({ilk:Date.now()-2*864e5,son:Date.now()-2*864e5}));
+  p=await yeni(JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11}), JSON.stringify({ilk:Date.now()-2*864e5,son:Date.now()-2*864e5}));
   await p.evaluate(()=>{ pr_level(12); }); await bekle(600); await p.evaluate(()=>{ pr_solve(); }); await bekle(4200);
   await p.evaluate(()=>{ document.getElementById('katman').classList.remove('acik'); pr_git('harita'); }); await bekle(1600);
   chk('2 gun once sorulmus, 50. seviye degil: kart YOK', await p.evaluate(()=>!(document.getElementById('katman').classList.contains('acik') && document.getElementById('katman').getAttribute('data-og')==='gbdeger')));

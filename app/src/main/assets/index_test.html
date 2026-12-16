@@ -2198,19 +2198,19 @@
      Hepsi #ek-basari, #ek-ayar, #odEfekt, #onayKatman altinda. Tokenlar tema
      degiskenlerinden turer; varsayilan tema (fildisi) Figma degerlerine kilitli.
      ========================================================================== */
-  #ek-basari,#ek-ayar,#odEfekt,#onayKatman{
+  #ek-basari,#ek-ayar,#odEfekt,#onayKatman,#kosulKatman{
     --od-ink:var(--metin);--od-kart:var(--yuzey);--od-zem2:var(--zemin-alt);--od-soluk:var(--metin-soft);
     --od-yesil:var(--yesil);--od-cizgi:var(--cizgi);--od-isik:#F5C93F;
     --od-sari:#F8E9AD;--od-nane:#DCEADF;--od-mavi:#DAE5F4;--od-pembe:#F8DAD8}
   @supports (background:color-mix(in srgb,red,blue)){
-    #ek-basari,#ek-ayar,#odEfekt,#onayKatman{
+    #ek-basari,#ek-ayar,#odEfekt,#onayKatman,#kosulKatman{
       --od-sari:color-mix(in srgb,var(--sari) 42%,var(--yuzey));
       --od-nane:color-mix(in srgb,var(--yesil) 17%,var(--yuzey));
       --od-mavi:color-mix(in srgb,var(--tz-b,#3B72C4) 16%,var(--yuzey));
       --od-pembe:color-mix(in srgb,var(--kirmizi) 18%,var(--yuzey))}
   }
   html[data-tema="fildisi"] #ek-basari,html[data-tema="fildisi"] #ek-ayar,
-  html[data-tema="fildisi"] #odEfekt,html[data-tema="fildisi"] #onayKatman{
+  html[data-tema="fildisi"] #odEfekt,html[data-tema="fildisi"] #onayKatman,html[data-tema="fildisi"] #kosulKatman{
     --od-kart:#FFFDF8;--od-soluk:#787168;--od-sari:#F8E9AD;--od-nane:#DCEADF;--od-mavi:#DAE5F4;--od-pembe:#F8DAD8}
 
   /* ---- ust: rozetler + geri/etiket/baslik ---- */
@@ -2494,6 +2494,13 @@
   .od-link.yesil{color:var(--od-yesil);font-size:.86rem}
   .od-sheet-not{margin:0 0 6px;text-align:center;font-size:.8rem;font-weight:700;color:var(--od-soluk)}
   html.az-hareket .od-sheet-kart,html.animasyon-yok .od-sheet-kart{animation:none}
+  /* ---- KULLANIM KOSULLARI ONAYI (tam ekran, sinematigin ustunde) ---- */
+  .od-sheet.kosul{z-index:100000;align-items:center;padding:16px;background:var(--od-zem2)}
+  .od-sheet.kosul .od-sheet-kart{max-width:420px;padding:24px 22px calc(18px + env(safe-area-inset-bottom));
+    border-bottom:1.5px solid color-mix(in srgb,var(--od-ink) 30%,transparent);border-radius:28px;text-align:center}
+  .od-sheet.kosul .od-sheet-kart::before{display:none}
+  .od-sheet.kosul h2,.od-sheet.kosul .od-btn,.od-sheet.kosul .od-link{overflow-wrap:anywhere}
+  .od-sheet.kosul .od-sheet-not{margin:0;font-weight:900;color:var(--od-ink)}
   /* (bos - 'ODUL' ajanina ayrildi) */
   /* . */
   /* . */
@@ -3585,6 +3592,7 @@
              magaza:{},   // urun son alim zamanlari
              oynamaSn:0,  // toplam oynama suresi (saniye) - bulut kaydi icin
              nasilGordu:0, ogreticiBitti:0,   // nasil oynanir ekrani gosterildi mi
+             kosulSurum:0, kosulOnayTarih:0,  // 0.14: kabul edilen kullanim kosullari surumu ve zamani (ms)
              dunyaAcildi:0,  // Dunyam kapisi acildi mi
              toplamCozulen:0, // omur boyu cozulen tahta. ASLA sifirlanmaz.
              toplamIsik:null, // omur boyu KAZANILAN isik. Rutbe buna bakar.
@@ -3632,7 +3640,7 @@
   var SAVE_ALANLAR=['siparisler','level','enYuksek','theme','unlocked','shapes','lives','livesAt',
                     'coins','stars','decos','decoAktif','basari','gorev','ayar','sayac',
                     'magaza','dunyaAcildi','oynamaSn','seri','plus','toplamCozulen','nasilGordu','ogreticiBitti','toplamIsik',
-                    'paket','paketSecim','ipucuStok','canStok','hikayeGorulen','siralama','bekci','fenerler'];
+                    'paket','paketSecim','ipucuStok','canStok','hikayeGorulen','siralama','bekci','fenerler','kosulSurum','kosulOnayTarih'];
 
   function save(){
     try{
@@ -3778,8 +3786,11 @@
     // Nasil oynanir gosterildi mi
     state.nasilGordu = (d.nasilGordu?1:0);
     state.ogreticiBitti = (d.ogreticiBitti?1:0);
+    // 0.14: kullanim kosullari onayi. Eski kayitta yok -> 0 (oyuncu bir sonraki acilista onaylar).
+    state.kosulSurum    = sayi(d.kosulSurum, 0, 0, 999);
+    state.kosulOnayTarih = sayi(d.kosulOnayTarih, 0, 0);
 
-    state.decos     = nesne(d.decos,{});
+    state.decos    = nesne(d.decos,{});
     state.decoAktif = nesne(d.decoAktif,{});
     state.basari    = nesne(d.basari,{});
     state.gorev     = nesne(d.gorev,{gun:'',ilerleme:{},alinan:{}});
@@ -5691,7 +5702,14 @@
                   nasil:'menu', lig:'menu', isik:'magaza' };
   var _cikisSorusu=0;
 
+  // Android kopru varsa uygulamayi kapatir; yoksa (tarayici) false doner.
+  function kopruCikis(){
+    try{ if(window.PrismioNative && window.PrismioNative.cikis){ window.PrismioNative.cikis(); return true; } }catch(e){}
+    return false;
+  }
+
   function geriGit(){
+    if(kosulAcikMi()){ kopruCikis(); return; }   // onay verilmeden oyun acilmaz: geri tusu uygulamadan cikar
     if(SN.acik){ sinemaKapat(); return; }
     // Acik katman varsa once onu kapat
     var kat=$('katman');
@@ -5709,9 +5727,7 @@
     var simdi=Date.now();
     if(simdi-_cikisSorusu < 2000){
       // Ikinci basis: gercekten cik
-      if(window.PrismioNative && window.PrismioNative.cikis){
-        try{ window.PrismioNative.cikis(); return; }catch(e){}
-      }
+      if(kopruCikis()) return;
       history.go(-(history.length-1));
       return;
     }
@@ -7313,11 +7329,12 @@
   //  Ayrica oyuncunun kendi ilerlemesini tek yerde gormesi guven verir.
   // ==========================================================================
   var YAPIM={
-    surum:'0.12.1',      // tarayici icin; uygulamada gercek surum Android'den okunur
+    surum:'0.14',      // tarayici icin; uygulamada gercek surum Android'den okunur
     yapim:'',           // bos = "Hakkinda" ekraninda bu satir hic cikmaz
     studyo:'Aigents',    // yapimci/gelistirici marka adi (uygulama adi degil)
     yil:'2026',
     gizlilik:'https://prismio.aigents.website/gizlilik/',  // docs/ klasoru, GitHub Pages (main /docs)
+    kosul:'https://prismio.aigents.website/kullanim-sartlari/',
     destek:'mailto:pulcratechnology@gmail.com'   // Play'deki iletisim adresiyle ayni
   };
   // Hakkinda'daki surum hep GUNCEL: uygulamada Android'in kurulu surumu okunur.
@@ -7598,6 +7615,9 @@
     return T('bolum_n',{n:(state.enYuksek||1)})+' · '+T('yildiz_n',{n:y});
   }
 
+  // Kullanim kosulu onayi BU CIHAZIN durumudur: yedek kodu ve bulut kaydi onayi tasimaz.
+  function kosulBuCihazda(temiz){ temiz.kosulSurum=state.kosulSurum; temiz.kosulOnayTarih=state.kosulOnayTarih; }
+
   // Buluta yazilacak paket. Oyunun TUM ilerlemesi.
   // kayitDisaAktar ile ayni alanlari kullanir - tek dogruluk kaynagi.
   function bulutPaketi(){
@@ -7629,6 +7649,7 @@
     var temiz={_v:2};
     SAVE_ALANLAR.forEach(function(k){ if(veri[k]!==undefined) temiz[k]=veri[k]; });
     temiz.plus=!!state.plus;
+    kosulBuCihazda(temiz);
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(temiz)); }catch(e){ return false; }
     try{ load(); }catch(e){
       try{ if(eski) localStorage.setItem(SAVE_KEY, eski); load(); }catch(e2){}
@@ -7693,6 +7714,7 @@
     // GUVENLIK: Plus yedek koduyla tasinmaz. Elle duzenlenmis bir kodla
     // satin almadan Plus acilabiliyordu. Gercek alici Play'den geri yukler.
     temiz.plus=!!state.plus;
+    kosulBuCihazda(temiz);
 
     try{
       localStorage.setItem(SAVE_KEY, JSON.stringify(temiz));
@@ -10510,6 +10532,8 @@
   (function(){ for(var l in SATIN_DIL){ if(DILLER[l]) Object.assign(DILLER[l], SATIN_DIL[l]); } })();
   var MUZIK_DIL={"tr": {"a_muzik": "Müzik", "a_muzik_a": "Sakin arka plan müziği"}, "en": {"a_muzik": "Music", "a_muzik_a": "Calm background music"}, "es": {"a_muzik": "Música", "a_muzik_a": "Música ambiental tranquila"}, "pt": {"a_muzik": "Música", "a_muzik_a": "Música ambiente tranquila"}, "de": {"a_muzik": "Musik", "a_muzik_a": "Ruhige Hintergrundmusik"}, "fr": {"a_muzik": "Musique", "a_muzik_a": "Musique d'ambiance calme"}, "ru": {"a_muzik": "Музыка", "a_muzik_a": "Спокойная фоновая музыка"}, "zhTW": {"a_muzik": "音樂", "a_muzik_a": "舒緩的背景音樂"}, "zhCN": {"a_muzik": "音乐", "a_muzik_a": "舒缓的背景音乐"}, "ja": {"a_muzik": "音楽", "a_muzik_a": "落ち着いたBGM"}, "ko": {"a_muzik": "음악", "a_muzik_a": "잔잔한 배경 음악"}, "it": {"a_muzik": "Musica", "a_muzik_a": "Musica di sottofondo rilassante"}, "az": {"a_muzik": "Musiqi", "a_muzik_a": "Sakit fon musiqisi"}};
   (function(){ for(var l in MUZIK_DIL){ if(DILLER[l]) Object.assign(DILLER[l], MUZIK_DIL[l]); } })();
+  var KOSUL_DIL={"tr":{"consent_baslik":"Kullanım koşulları","consent_metin":"Prismio'yu oynamak için Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul etmelisin. Prismio 13 yaş ve üzeri içindir.","consent_kosul":"Kullanım koşullarını oku","consent_gizlilik":"Gizlilik politikasını oku","consent_kabul":"Kabul ediyorum","consent_ret":"Kabul etmiyorum","consent_ret_not":"Koşulları kabul etmeden oyunu oynayamazsın."},"en":{"consent_baslik":"Terms of Use","consent_metin":"To play Prismio, you must accept the Terms of Use and Privacy Policy. Prismio is for ages 13 and up.","consent_kosul":"Read Terms of Use","consent_gizlilik":"Read Privacy Policy","consent_kabul":"I agree","consent_ret":"Decline","consent_ret_not":"You can't play without accepting the terms."},"es":{"consent_baslik":"Términos de uso","consent_metin":"Para jugar a Prismio, debes aceptar los Términos de uso y la Política de privacidad. Prismio es para mayores de 13 años.","consent_kosul":"Leer términos de uso","consent_gizlilik":"Leer privacidad","consent_kabul":"Acepto","consent_ret":"No acepto","consent_ret_not":"No puedes jugar sin aceptar las condiciones."},"pt":{"consent_baslik":"Termos de uso","consent_metin":"Para jogar Prismio, você precisa aceitar os Termos de Uso e a Política de Privacidade. Prismio é para maiores de 13 anos.","consent_kosul":"Ler Termos de Uso","consent_gizlilik":"Ver Privacidade","consent_kabul":"Aceito","consent_ret":"Não aceito","consent_ret_not":"Você não pode jogar sem aceitar os termos."},"de":{"consent_baslik":"Nutzungsbedingungen","consent_metin":"Um Prismio zu spielen, musst du den Nutzungsbedingungen und der Datenschutzerklärung zustimmen. Prismio ist ab 13 Jahren geeignet.","consent_kosul":"Bedingungen lesen","consent_gizlilik":"Datenschutz lesen","consent_kabul":"Zustimmen","consent_ret":"Ablehnen","consent_ret_not":"Ohne Zustimmung kannst du nicht spielen."},"fr":{"consent_baslik":"Conditions d'utilisation","consent_metin":"Pour jouer à Prismio, tu dois accepter les Conditions d'utilisation et la Politique de confidentialité. Prismio est destiné aux 13 ans et plus.","consent_kosul":"Lire les conditions","consent_gizlilik":"Confidentialité","consent_kabul":"J'accepte","consent_ret":"Je refuse","consent_ret_not":"Tu ne peux pas jouer sans accepter les conditions."},"ru":{"consent_baslik":"Условия использования","consent_metin":"Чтобы играть в Prismio, нужно принять Условия использования и Политику конфиденциальности. Игра Prismio предназначена для лиц от 13 лет.","consent_kosul":"Читать условия","consent_gizlilik":"Конфиденциальность","consent_kabul":"Принимаю","consent_ret":"Не принимаю","consent_ret_not":"Без принятия условий играть нельзя."},"zhTW":{"consent_baslik":"使用條款","consent_metin":"遊玩 Prismio 前，請先同意使用條款與隱私權政策。Prismio 適合 13 歲以上玩家。","consent_kosul":"閱讀使用條款","consent_gizlilik":"閱讀隱私權政策","consent_kabul":"同意","consent_ret":"不同意","consent_ret_not":"未同意條款前無法遊玩本遊戲。"},"zhCN":{"consent_baslik":"使用条款","consent_metin":"游玩 Prismio 前，你需要同意使用条款和隐私政策。Prismio 适合 13 岁及以上玩家。","consent_kosul":"阅读使用条款","consent_gizlilik":"阅读隐私政策","consent_kabul":"同意","consent_ret":"不同意","consent_ret_not":"不同意条款将无法游玩游戏。"},"ja":{"consent_baslik":"利用規約","consent_metin":"Prismioをプレイするには、利用規約とプライバシーポリシーに同意する必要があります。対象年齢は13歳以上です。","consent_kosul":"利用規約を読む","consent_gizlilik":"プライバシーポリシーを読む","consent_kabul":"同意する","consent_ret":"同意しない","consent_ret_not":"規約に同意しないとプレイできません。"},"ko":{"consent_baslik":"이용약관","consent_metin":"Prismio를 플레이하려면 이용약관과 개인정보 처리방침에 동의해야 합니다. Prismio는 13세 이상 이용 가능합니다.","consent_kosul":"이용약관 보기","consent_gizlilik":"개인정보 처리방침 보기","consent_kabul":"동의합니다","consent_ret":"동의하지 않음","consent_ret_not":"약관에 동의하지 않으면 게임을 플레이할 수 없습니다."},"it":{"consent_baslik":"Termini d'uso","consent_metin":"Per giocare a Prismio devi accettare i Termini d'uso e l'Informativa sulla privacy. Prismio è adatto dai 13 anni in su.","consent_kosul":"Leggi i Termini d'uso","consent_gizlilik":"Leggi la privacy","consent_kabul":"Accetto","consent_ret":"Non accetto","consent_ret_not":"Non puoi giocare senza accettare i termini."},"az":{"consent_baslik":"İstifadə şərtləri","consent_metin":"Prismio oynamaq üçün İstifadə Şərtlərini və Məxfilik Siyasətini qəbul etməlisən. Prismio 13 yaş və yuxarı üçündür.","consent_kosul":"Şərtləri oxu","consent_gizlilik":"Məxfiliyi oxu","consent_kabul":"Qəbul edirəm","consent_ret":"Qəbul etmirəm","consent_ret_not":"Şərtləri qəbul etmədən oyunu oynaya bilməzsən."}};
+  (function(){ for(var l in KOSUL_DIL){ if(DILLER[l]) Object.assign(DILLER[l], KOSUL_DIL[l]); } })();
   (function(){
     for(var l in OG_DIL){
       if(!DILLER[l]) continue;
@@ -12097,6 +12121,7 @@
     lang:'<path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
     pad:'<path d="M6 11h4M8 9v4M15 12h.01M18 10h.01M17.3 5H6.7a4 4 0 00-4 3.6C2.6 9.4 2 14.5 2 16a3 3 0 003 3c1 0 1.5-.5 2-1l1.4-1.4a2 2 0 011.4-.6h4.4a2 2 0 011.4.6L17 18c.5.5 1 1 2 1a3 3 0 003-3c0-1.5-.6-6.6-.7-7.4A4 4 0 0017.3 5z"/>',
     bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 003.4 0"/>',
+    doc:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
     shield:'<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 01-.7 0C7.5 20.5 4 18 4 13V6a1 1 0 011-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 011.6 0C14.5 3.8 17 5 19 5a1 1 0 011 1z"/><path d="M9 12l2 2 4-4"/>',
     sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
     palette:'<path d="M12 4a8 8 0 000 16h2a2 2 0 002-2 2 2 0 00-2-2h-1a2 2 0 010-4h3a3 3 0 003-3c0-3-3-5-7-5z"/>',
@@ -12483,7 +12508,8 @@
       odSatirHtml('pad',pgAd,pgAlt,chev,' pg" data-od="pg')+
       odSatirHtml('bell',T('ay_hatirlaticilar'),durum('hatirlatma','ay_hat_ack'),odSwitchHtml(acik('hatirlatma')),'" data-od="hatirlatma')+
       (srHazir() ? odSatirHtml('star',T('sr_baslik'),T('sr_alt'),chev,'" data-od="siralama') : '')+
-      odSatirHtml('shield',T('ay_gizlilik'),T('ay_gz_ack'),chev,'" data-od="gizlilik');
+      odSatirHtml('shield',T('ay_gizlilik'),T('ay_gz_ack'),chev,'" data-od="gizlilik')+
+      odSatirHtml('doc',T('consent_baslik'),T('consent_kosul'),chev,'" data-od="kosul');
     // satirlar button olsun diye div'ler role=button; anahtarsizlar klavyeyle de acilir
     [].forEach.call(ana.querySelectorAll('.od-satir'),function(s){
       var id=s.getAttribute('data-od');
@@ -12494,6 +12520,7 @@
         if(id==='dil'){ var l=$('odDilListe'); l.hidden=!l.hidden; titret('hafif'); return; }
         if(id==='pg'){ titret('hafif'); git('hesap'); return; }
         if(id==='gizlilik'){ titret('hafif'); gizlilikSheetAc(); }
+        if(id==='kosul'){ titret('hafif'); disariAc(yasalAdres('kosul')); }
       };
       s.addEventListener('click',tikla);
       s.addEventListener('keydown',function(e){
@@ -12552,6 +12579,43 @@
     var el=$('onayKatman'); if(!el||!el.classList.contains('acik')) return false;
     el.classList.remove('acik'); return true;
   }
+  // ---------- KULLANIM KOSULLARI ONAYI (0.14) ----------
+  // Ilk acilista (sinematik ve ogreticiden once) ve KOSUL_SURUM yukselince sorulur.
+  // Kabul: kayda yazilir. Reddet: not gosterilir, oyun acilmaz; Android'de kisa sure sonra uygulama kapanir.
+  var KOSUL_SURUM=1, KOSUL_RET_CIKIS_MS=2500;
+  function kosulOnayliMi(){ return state.kosulSurum>=KOSUL_SURUM; }
+  function kosulAcikMi(){ var el=$('kosulKatman'); return !!(el && el.classList.contains('acik')); }
+  // Turkce sayfalar Turkce dilde, diger tum diller Ingilizce sayfada acilir.
+  function yasalAdres(tur){ return _dil==='tr' ? YAPIM[tur] : YAPIM[tur].replace('.website/','.website/en/'); }
+  function kosulKabulEt(){ state.kosulSurum=KOSUL_SURUM; state.kosulOnayTarih=Date.now(); save(); }
+  function kosulReddet(){
+    $('kosulRetNot').hidden=false;
+    setTimeout(function(){ if(kosulAcikMi()) kopruCikis(); }, KOSUL_RET_CIKIS_MS);
+  }
+  function kosulKatmaniAc(devam){
+    var el=$('kosulKatman');
+    if(!el){
+      el=document.createElement('div'); el.id='kosulKatman'; el.className='od-sheet kosul';
+      el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','kosulBaslik');
+      document.body.appendChild(el);
+    }
+    el.innerHTML='<div class="od-sheet-kart"><div class="od-sheet-ik">'+odIk('doc',44,1.8)+'</div>'+
+      '<h2 id="kosulBaslik">'+htmlKacir(T('consent_baslik'))+'</h2><p class="od-sheet-p">'+htmlKacir(T('consent_metin'))+'</p>'+
+      '<button type="button" class="od-link yesil" data-bag="kosul">'+htmlKacir(T('consent_kosul'))+'</button>'+
+      '<button type="button" class="od-link yesil" data-bag="gizlilik">'+htmlKacir(T('consent_gizlilik'))+'</button>'+
+      '<button type="button" class="od-btn" id="kosulKabul">'+htmlKacir(T('consent_kabul'))+'</button>'+
+      '<button type="button" class="od-btn beyaz" id="kosulRet">'+htmlKacir(T('consent_ret'))+'</button>'+
+      '<p class="od-sheet-not" id="kosulRetNot" role="status" hidden>'+htmlKacir(T('consent_ret_not'))+'</p></div>';
+    el.classList.add('acik');
+    [].forEach.call(el.querySelectorAll('[data-bag]'),function(b){
+      b.addEventListener('click',function(){ disariAc(yasalAdres(b.getAttribute('data-bag'))); });
+    });
+    $('kosulKabul').addEventListener('click',function(){ kosulKabulEt(); el.classList.remove('acik'); devam(); });
+    $('kosulRet').addEventListener('click',kosulReddet);
+  }
+  // Onayliysa hemen, degilse onaydan sonra devam() calisir.
+  function kosulIste(devam){ if(kosulOnayliMi()) devam(); else kosulKatmaniAc(devam); }
+
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') odKatmanKapat(); });
   function odKatmanKapat(){ return odulEfektiKapat()||gizlilikSheetKapat()||false; }
   var _odGeriEski=geriGit;
@@ -12920,6 +12984,7 @@ var IK3DT={
     ['.od-s-ik','M6 11h4','trophy_sari',36],
     ['.od-s-ik','M6 8a6 6','bell_sari',36],
     ['.od-s-ik','M20 13c0 5','lock_yesil',36],
+    ['.od-s-ik','M14 2H6a2','book_mavi',36],
     ['','M12 8a4 4 0 100 8','bulb_sari',0],
     ['','circle4','bulb_sari',0],
     ['','M12 2v2M12 20v2','bulb_sari',0],
@@ -13310,12 +13375,13 @@ var IK3DT={
   (function(){ var d=$('ogrBravoDevam'); if(d)d.addEventListener('click',ogrBaslat2); })();
   (function(){ var b=$('nasilSinema'); if(b)b.addEventListener('click',function(){ sinemaAc(function(){ git('nasil'); }); }); })();
 
-  // ---- ILK ACILIS: hic oynamamis oyuncu direkt sinematige, sonra ogreticiye ----
-  if(ilkAcilisMi()){
+  // ---- ILK ACILIS: once kullanim kosullari onayi; sonra hic oynamamis oyuncu sinematige, sonra ogreticiye ----
+  kosulIste(function(){
+    if(!ilkAcilisMi()) return;
     setTimeout(function(){
       if(ilkAcilisMi() && !SN.acik) sinemaAc(ogrBaslat);
     }, 60);
-  }
+  });
 
   setInterval(function(){ if(state.lives<MAX_LIVES)rozetleriCiz(); },30000);
   // Oynama suresi sayaci. Play Games kayitlarinda gosterilir (Kalite Kontrol 6.1).

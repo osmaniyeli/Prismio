@@ -6,9 +6,10 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:'new',args:['--no-sandbox']});
   async function yeni(seed){ const ctx=await b.createBrowserContext(); const p=await ctx.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:1,isMobile:true,hasTouch:true});
     p.hata=[]; p.on('pageerror',e=>p.hata.push(e.message)); await p.evaluateOnNewDocument(()=>{try{localStorage.setItem('prismio_dil','tr')}catch(e){}}); if(seed) await p.evaluateOnNewDocument(s=>{try{localStorage.setItem('prismio_v2',s)}catch(e){}},seed); await p.goto('file:///'+html,{waitUntil:'load'}); return p; }
+  const ILK_OYUNCU=JSON.stringify({_v:2,kosulSurum:1});   // ilerlemesi yok, kosullari kabul etmis
   const ekran=p=>p.evaluate(()=>document.querySelector('.ekran.acik').id);
   // 1) eski oyuncu: sinematik yok
-  let p=await yeni(JSON.stringify({_v:2,level:5,enYuksek:5,toplamCozulen:4,coins:50,lives:5}));
+  let p=await yeni(JSON.stringify({_v:2,level:5,enYuksek:5,toplamCozulen:4,coins:50,lives:5,kosulSurum:1}));
   await bekle(2500); chk('mevcut oyuncu: sinematik YOK, menu acik', (await p.evaluate(()=>document.getElementById('sinema').hidden)) && (await ekran(p))==='ek-menu');
   // nasil -> filmi izle -> geri nasil
   await p.click('#btnNasil'); await bekle(700); chk('nasil ekrani acildi', (await ekran(p))==='ek-nasil');
@@ -33,7 +34,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('zamana karsi: rehber yok', await p.evaluate(()=>!document.documentElement.classList.contains('ogr')));
   chk('hata yok (mevcut oyuncu)', p.hata.length===0); if(p.hata.length)console.log(p.hata.join('\n'));
   // 4) ogretici ortasinda cikis -> can yanmaz, menuye normal donus
-  p=await yeni(null); await bekle(900); await p.click('#snAtla'); await bekle(1300);
+  p=await yeni(ILK_OYUNCU); await bekle(900); await p.click('#snAtla'); await bekle(1300);
   chk('Atla -> dogrudan ogretici', (await ekran(p))==='ek-oyun' && await p.evaluate(()=>document.documentElement.classList.contains('ogr')));
   const can0=await p.evaluate(()=>document.getElementById('oCan').textContent);
   await p.click('#ek-oyun .geri'); await bekle(800);
@@ -42,7 +43,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   chk('cikista rehber kapandi', await p.evaluate(()=>!document.documentElement.classList.contains('ogr')));
   chk('hata yok (ilk oyuncu cikis)', p.hata.length===0); if(p.hata.length)console.log(p.hata.join('\n'));
   // 5) ogretici: Sifirla calisir, yanlis ayna rehberi
-  p=await yeni(null); await bekle(900); await p.click('#snAtla'); await bekle(1300);
+  p=await yeni(ILK_OYUNCU); await bekle(900); await p.click('#snAtla'); await bekle(1300);
   const hl=async()=>p.evaluate(()=>{const h=document.querySelector('#ogrKatman .ogr-halka');const k=document.getElementById('ogrKatman');if(!h||k.hidden)return null;const r=h.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}});
   const sb=await p.evaluate(()=>{const r=document.getElementById('svg').getBoundingClientRect();return [r.left,r.top,r.width/5]});
   await p.touchscreen.tap(sb[0]+sb[2]*3.5,sb[1]+sb[2]*3.5); await bekle(400);   // yanlis kare (3,3)

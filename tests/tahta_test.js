@@ -4,7 +4,7 @@ let bad=0; const chk=(k,v)=>{ if(!v)bad++; console.log((v?'OK   ':'HATA ')+k); }
   const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',headless:'new',args:['--no-sandbox']});
   const ctx=await b.createBrowserContext(); const p=await ctx.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
   const hata=[]; p.on('pageerror',e=>hata.push(e.message));
-  await p.evaluateOnNewDocument(()=>{ localStorage.setItem('prismio_v2',JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11})); localStorage.setItem('prismio_dil','tr'); });
+  await p.evaluateOnNewDocument(()=>{ localStorage.setItem('prismio_v2',JSON.stringify({_v:2,level:12,enYuksek:12,nasilGordu:1,kosulSurum:1,ogreticiBitti:1,coins:100,lives:5,toplamCozulen:11})); localStorage.setItem('prismio_dil','tr'); });
   await p.goto('file:///'+(process.env.OYUN_HTML||'D:/Prismio/Prismio.html'),{waitUntil:'load'}); await bekle(1500);
   await p.evaluate(()=>{ pr_level(12); }); await bekle(1200);
   chk('"Ayna yerlestir" dugmesi gorunmuyor', await p.evaluate(()=>{const e=document.getElementById('btnYerlestir'); return !e || getComputedStyle(e).display==='none';}));

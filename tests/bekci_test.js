@@ -12,7 +12,7 @@ const ANAHTARLAR = ['bk_baslik', 'bk_ifadeler', 'bk_ifade_say', 'bk_if_notr', 'b
 const EMOJI = /\p{Extended_Pictographic}/u;
 (async () => {
   const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', headless: 'new', args: ['--no-sandbox'] });
-  const BAZ = { _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: true, parcacik: false, otoGec: false } };
+  const BAZ = { _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: true, parcacik: false, otoGec: false } };
   // seed: nesne ya da ham metin; dil: localStorage.prismio_dil (sabit); sahteTarih: ms (Date sabitlenir)
   async function yeni(seed, opt) {
     opt = opt || {};

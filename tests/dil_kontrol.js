@@ -10,7 +10,7 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
     const ctx=await b.createBrowserContext(); const p=await ctx.newPage();
     await p.setViewport({width:w,height:h,deviceScaleFactor:1,isMobile:true,hasTouch:true});
     const hata=[]; p.on('pageerror',e=>hata.push(e.message));
-    await p.evaluateOnNewDocument(d=>{try{localStorage.setItem('prismio_dil',d)}catch(e){}},dil);
+    await p.evaluateOnNewDocument(d=>{try{localStorage.setItem('prismio_dil',d); localStorage.setItem('prismio_v2','{"_v":2,"kosulSurum":1}')}catch(e){}},dil);
     await p.goto('file:///'+html,{waitUntil:'load'}); await bekle(500);
     const r=[];
     // sinematik: her sahnede yazi sigiyor mu, anahtar kacagi var mi

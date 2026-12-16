@@ -11,7 +11,7 @@ const TEMALAR = ['fildisi', 'pirinc', 'murekkep', 'vitray', 'kagit'];
     const ctx = await b.createBrowserContext(); const p = await ctx.newPage();
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     const hata = []; p.on('pageerror', e => hata.push(e.message));
-    await p.evaluateOnNewDocument(() => { localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 31, enYuksek: 400, nasilGordu: 1, ogreticiBitti: 1, coins: 500, lives: 5, toplamCozulen: 30 })); localStorage.setItem('prismio_dil', 'tr'); window.PrismioNative = { uygulamaSurumu: () => '0', geriBildirimGonder() {}, playDegerlendir() {} }; });
+    await p.evaluateOnNewDocument(() => { localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 31, enYuksek: 400, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 500, lives: 5, toplamCozulen: 30 })); localStorage.setItem('prismio_dil', 'tr'); window.PrismioNative = { uygulamaSurumu: () => '0', geriBildirimGonder() {}, playDegerlendir() {} }; });
     await p.goto('file:///' + html, { waitUntil: 'load' }); await bekle(900);
     await p.evaluate(t => pr_setTheme(t), th);
     const menuZemin = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--zemin').trim());

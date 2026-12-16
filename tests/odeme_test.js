@@ -11,7 +11,7 @@ let bad = 0; const chk = (k, v) => { if (!v) bad++; console.log((v ? 'OK   ' : '
   await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   p.hata = []; p.on('pageerror', e => p.hata.push(e.message));
   await p.evaluateOnNewDocument(() => {
-    localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: false, parcacik: false, otoGec: false } }));
+    localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 8, enYuksek: 300, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 240, lives: 5, toplamCozulen: 200, ayar: { dil: '', animasyon: false, parcacik: false, otoGec: false } }));
     window.__log = [];
     // Reklam kimligi BOS kabuk: reklamHazir false, banner yok. Satin alma kopru cagrilari kaydedilir.
     window.PrismioNative = {
@@ -87,7 +87,7 @@ let bad = 0; const chk = (k, v) => { if (!v) bad++; console.log((v ? 'OK   ' : '
   const p2 = await (await b.createBrowserContext()).newPage();
   await p2.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
   await p2.evaluateOnNewDocument(() => {
-    localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 8, enYuksek: 8, toplamCozulen: 7, sayac: { cozulen: 1 }, nasilGordu: 1, ogreticiBitti: 1, coins: 50, lives: 5, ayar: { dil: 'tr', animasyon: false, parcacik: false, otoGec: false } }));
+    localStorage.setItem('prismio_v2', JSON.stringify({ _v: 2, level: 8, enYuksek: 8, toplamCozulen: 7, sayac: { cozulen: 1 }, nasilGordu: 1, kosulSurum: 1, ogreticiBitti: 1, coins: 50, lives: 5, ayar: { dil: 'tr', animasyon: false, parcacik: false, otoGec: false } }));
   });
   await p2.goto('file:///' + html, { waitUntil: 'load' }); await bekle(1500);
   await p2.evaluate(() => { const e = document.getElementById('btnDunya'); e.hidden = false; e.click(); }); await bekle(700);

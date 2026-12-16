@@ -11,6 +11,8 @@ const bekle=ms=>new Promise(r=>setTimeout(r,ms));
   const ok=(k,v)=>console.log((v?'OK   ':'HATA ')+k); let bad=0; const chk=(k,v)=>{ if(!v)bad++; ok(k,v); };
   await p.goto('file:///'+html,{waitUntil:'load'});
   await bekle(700);
+  chk('once kullanim kosullari onayi: sinema henuz yok', await p.evaluate(()=>document.getElementById('kosulKatman').classList.contains('acik') && document.getElementById('sinema').hidden));
+  await p.click('#kosulKabul'); await bekle(700);
   chk('sinema acildi (ilk acilis)', await p.evaluate(()=>{const k=document.getElementById('sinema');return !k.hidden&&k.classList.contains('acik')}));
   const kareler=[[900,'s1'],[3300,'s1b'],[2200,'s2'],[2600,'s3a'],[2600,'s3b'],[2200,'s4a'],[2400,'s4b'],[1800,'s5']];
   let t=700;
