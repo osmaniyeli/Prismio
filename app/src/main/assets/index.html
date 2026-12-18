@@ -2545,7 +2545,7 @@
   #ek-oyun .og-arac-btn .og-ikyer svg,#ek-oyun .og-arac-btn .og-ikyer img{width:34px;height:34px}
   #ek-oyun .og-et-kutu{display:flex;flex-direction:column;align-items:center;gap:1px}
   /* altta banner reklam icin bos yer birakilir (320x50 siger) */
-  #ek-oyun .oyunalt::after{content:"";grid-column:1/-1;height:56px}
+  #ek-oyun .oyunalt::after{content:"";grid-column:1/-1;height:0}  /* oyun ekraninda banner gosterilmez: bosluk ayrilmaz */
   /* alt dugmeler: icerik kareye sigsin (simge 26px, yazi .68rem tek satir) */
   #ek-oyun .og-arac-btn{gap:3px;padding:6px 3px;font-size:.68rem;overflow:hidden}
   #ek-oyun .og-arac-btn .og-ikyer{height:26px}
@@ -2559,7 +2559,6 @@
     #ek-oyun .og-arac-btn{gap:4px;font-size:.72rem;padding:6px 3px}
     #ek-oyun .og-arac-btn .og-ikyer{height:28px}
     #ek-oyun .og-arac-btn .og-ikyer svg,#ek-oyun .og-arac-btn .og-ikyer img{width:28px;height:28px}
-    #ek-oyun .oyunalt::after{height:50px}
   }
   @media (max-height:660px){
     #ek-oyun .oyunalt{gap:6px;margin-top:6px}
@@ -2567,7 +2566,6 @@
     #ek-oyun .og-arac-btn{border-radius:13px;box-shadow:0 3px 6px color-mix(in srgb,var(--metin) 16%,transparent)}
     #ek-oyun .og-arac-btn .og-ikyer{height:22px}
     #ek-oyun .og-arac-btn .og-ikyer svg,#ek-oyun .og-arac-btn .og-ikyer img{width:22px;height:22px}
-    #ek-oyun .oyunalt::after{height:44px}
   }
   /* ---------- GERI BILDIRIM + DEGERLENDIRME KARTI ---------- */
   .gb-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px}
@@ -3921,17 +3919,14 @@
   };
   function temaUygula(id){
     var t=temaBul(id||state.theme), r=document.documentElement;
-    // Oyun ekraninda (html.oyunda) arayuz ve tahta secilen temanin KOYU varyantini kullanir: tahta ile zit olmaz.
-    var oy=r.classList.contains('oyunda');
-    var u=oy?uiOyun(t):(t.ui||{});
+    var u=t.ui||{};
     for(var k in UI_HARITA) if(u[k]) r.style.setProperty(UI_HARITA[k], u[k]);
     // tahta degiskenleri: sonuc karti ve onizleme bunlari kullanir
-    var pal=oy?oyunPalet(t.c):null;
-    r.style.setProperty('--tahta-cell',  oy?pal.cell:t.c.cell);
-    r.style.setProperty('--tahta-alt',   oy?pal.alt:t.c.alt);
-    r.style.setProperty('--tahta-grid',  oy?pal.grid:t.c.grid);
-    r.style.setProperty('--tahta-frame', oy?pal.wallEdge:t.c.frame);
-    r.style.setProperty('--murekkep',    oy?u.metin:t.c.ink);
+    r.style.setProperty('--tahta-cell',  t.c.cell);
+    r.style.setProperty('--tahta-alt',   t.c.alt);
+    r.style.setProperty('--tahta-grid',  t.c.grid);
+    r.style.setProperty('--tahta-frame', t.c.frame);
+    r.style.setProperty('--murekkep',    t.c.ink);
     // menu tezgahindaki prizma noktalari
     r.style.setProperty('--tz-r', t.c.R);
     r.style.setProperty('--tz-g', t.c.G);
@@ -5184,37 +5179,27 @@
   }
 
   // ---- ISIK CIZIMI (0.13 onizleme) ---------------------------------------------
-  // "Karanlik optik masa": tahta HER temada koyu, temanin tonuyla (oyunPalet). Isik = parlak beyaz
-  // cekirdek + renkli govde + yumusak bant (gradyan, filtresiz); tek drop-shadow grup basinadir (CSS).
-  // Isik zeminden parlak olamaz; bu yuzden zemin koyu. Oyun ekrani da ayni paletle koyulasir (uiOyun).
-  var ISIK_BEYAZ='#FFF1C9';        // karisik (W) isin: sicak beyaz
+  // Tahta zemini temanin KENDI renkleridir (acik ya da koyu). Isik rengi zeminin parlakligina gore secilir:
+  // acik zeminde doygun renk + altin; koyu zeminli temada parlak beyaz cekirdek (isikRenk).
+  // Isik = cekirdek + renkli govde + yumusak bant (gradyan, filtresiz); tek drop-shadow grup basinadir (CSS).
+  var ISIK_BEYAZ='#FFF1C9';        // karisik (W) isin, koyu zeminde: sicak beyaz
+  var ISIK_ALTIN='#E8A100';        // karisik (W) isin, acik zeminde: altin
   function hexRgb(h){ var m=/^#([0-9a-f]{6})$/i.exec(h||''); if(!m)return null; var n=parseInt(m[1],16); return [(n>>16)&255,(n>>8)&255,n&255]; }
   function hexKar(a,b,t){ var x=hexRgb(a), y=hexRgb(b); if(!x||!y)return a;
     return '#'+[0,1,2].map(function(i){ var v=Math.round(x[i]*(1-t)+y[i]*t); return (v<16?'0':'')+v.toString(16); }).join(''); }
   function hexParlak(h){ var x=hexRgb(h); return x?(0.2126*x[0]+0.7152*x[1]+0.0722*x[2])/255:0; }
-  // Temanin tahta paletinden koyu optik masa renkleri (temanin cerceve tonu %7-14 karisir)
-  function oyunPalet(c){
-    var f=c.frame||'#888888';
-    return {cell:hexKar('#0F131A',f,.12), alt:hexKar('#0D1117',f,.12), grid:hexKar('#171D27',f,.16),
-            wall:hexKar('#141922',f,.16), wallEdge:hexKar('#262F3C',f,.22), mount:hexKar('#131820',f,.13)};
+  // Temanin tahta paleti (duvar ve prizma tabani cerceve renginden turetilir)
+  function tahtaPalet(c){
+    return {cell:c.cell, alt:c.alt, grid:c.grid, wall:hexKar(c.frame,'#000000',.15), wallEdge:hexKar(c.frame,'#000000',.35), mount:hexKar(c.cell,c.frame,.25)};
   }
+  function koyuZemin(p){ return hexParlak(p.cell)<0.35; }
   // Koyu zeminde parlasin: temanin koyu renkleri acilir
   function isikRenk(col){ var p=hexParlak(col); return p<0.3?hexKar(col,'#FFFFFF',.5):(p<0.5?hexKar(col,'#FFFFFF',.3):col); }
-  // Oyun ekrani (html.oyunda) arayuz paleti: secilen temanin KOYU varyanti (tahta ile zit olmasin)
-  function uiOyun(t){
-    var u=t.ui||{}, K='#11151B';
-    if(hexParlak(u.zemin||'#FFFFFF')<0.3) return u;            // zaten koyu tema: oldugu gibi
-    var m=function(c,k,b){ return hexKar(c||'#888888',b||K,k); };
-    return {zemin:m(u.zemin,.84), zeminAlt:m(u.zeminAlt,.88,'#0C0F14'), yuzey:m(u.yuzey,.8,'#1A2029'),
-            cizgi:m(u.cizgi,.68,'#2A3340'), metin:hexKar('#F2F5F8',u.zemin||'#F2EDE4',.08), metinSoft:'#9AA6B4',
-            vurgu:u.vurgu, vurguAlt:u.vurguAlt, ikinci:u.ikinci, ikinciAlt:u.ikinciAlt, onay:u.onay, onayAlt:u.onayAlt};
-  }
-
   function draw(){
     var svg=document.getElementById('svg'), N=state.n, T=theme();
     svg.setAttribute('viewBox','0 0 '+(N*SZ)+' '+(N*SZ));
     while(svg.firstChild)svg.removeChild(svg.firstChild);
-    var P=oyunPalet(T);
+    var P=tahtaPalet(T), KOYU=koyuZemin(P), IR=function(col){ return KOYU?isikRenk(col):col; }, ISIK_W=KOYU?ISIK_BEYAZ:ISIK_ALTIN;
     var zCell=P.cell, zAlt=P.alt, zGrid=P.grid, zWall=P.wall;
     // ortak tanimlar: gradyanlar (filtre degil, ucuz)
     var defs=el('defs',{}); svg.appendChild(defs);
@@ -5263,7 +5248,7 @@
     for(var i=0;i<sim.segs.length;i++){
       var sg=sim.segs[i];
       if(sg.warp)continue;              // isinlanma atlamasi cizilmez, kafa karistirir
-      var rc=(sg.c==='W')?ISIK_BEYAZ:isikRenk(COLOF(sg.c));
+      var rc=(sg.c==='W')?ISIK_W:IR(COLOF(sg.c));
       var bx1=px(sg.x1), by1=px(sg.y1), bx2=px(sg.x2), by2=px(sg.y2), yatay=(sg.y1===sg.y2);
       var uz=Math.abs(bx2-bx1)+Math.abs(by2-by1)+2;
       var bant=el('rect',{x:yatay?Math.min(bx1,bx2):bx1-50, y:yatay?by1-50:Math.min(by1,by2),
@@ -5368,7 +5353,7 @@
         // KAYNAK: koyu govde icinde parlayan lamba (siyah top degil: isik kaynagi aydinlik olur)
         svg.appendChild(el('rect',{x:x2*SZ+9,y:y2*SZ+9,width:SZ-18,height:SZ-18,rx:16,
           fill:P.mount,stroke:P.wallEdge,'stroke-width':3}));
-        svg.appendChild(el('circle',{cx:cx,cy:cy,r:44,fill:isikGrad(ISIK_BEYAZ),opacity:.9}));
+        svg.appendChild(el('circle',{cx:cx,cy:cy,r:44,fill:isikGrad(ISIK_W),opacity:.9}));
         svg.appendChild(el('circle',{cx:cx,cy:cy,r:13,fill:'#FFFFFF','class':'kaynakIc'}));
       } else if(c.t===PRISM){
         if(c.ayr){
@@ -5406,7 +5391,7 @@
           }
         }
       } else if(c.t===CRYSTAL){
-        var on=!!sim.lit[c.id], col=isikRenk(COLOF(c.c));
+        var on=!!sim.lit[c.id], col=IR(COLOF(c.c));
         var ks=(ik3Tahta()&&kristalSekli3(c.c,cx,cy,col,on))||kristalSekli(c.c,cx,cy,col,on);
         if(!on && ks.tagName!=='g'){ ks.setAttribute('fill',col); ks.setAttribute('fill-opacity','.08'); ks.setAttribute('stroke-opacity','.6'); }  // sonuk: bos cerceve
         if(on){
@@ -8188,7 +8173,7 @@
     if(!state.cells || !state.cells.length) return '';
     boy = boy || 150;
     var n = state.n, h = boy/n, c = theme(), g='';
-    var K = document.documentElement.classList.contains('oyunda'), P = K ? oyunPalet(c) : null;   // oyunda: koyu optik masa (tahta ile ayni dil)
+    var P = tahtaPalet(c), K = koyuZemin(P);   // koyu zeminli temada isik parlak cizilir
 
     // zemin + damalar
     for(var y=0;y<n;y++)for(var x=0;x<n;x++){
@@ -8207,7 +8192,7 @@
     if(sim && sim.segs){
       for(var i=0;i<sim.segs.length;i++){
         var sg = sim.segs[i];
-        var st = K ? ((sg.c==='W') ? ISIK_BEYAZ : isikRenk(COLOF(sg.c))) : ((sg.c==='W') ? INK() : COLOF(sg.c));
+        var st = K ? ((sg.c==='W') ? ISIK_BEYAZ : isikRenk(COLOF(sg.c))) : ((sg.c==='W') ? ISIK_ALTIN : COLOF(sg.c));
         var _kx='x1="'+((sg.x1+0.5)*h)+'" y1="'+((sg.y1+0.5)*h)+'" x2="'+((sg.x2+0.5)*h)+'" y2="'+((sg.y2+0.5)*h)+'"';
         if(K){   // govde + beyaz cekirdek: ISIK gibi
           g += '<line '+_kx+' stroke="'+st+'" stroke-width="'+(h*0.2)+'" stroke-linecap="round" opacity=".75"/>'+

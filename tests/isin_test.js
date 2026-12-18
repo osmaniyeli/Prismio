@@ -1,4 +1,4 @@
-// Isin + karanlik optik masa: isin isik gibi (bant+govde+cekirdek, tek filtre grubu), oyun ekrani temaya uygun KOYU palet,
+// Isin: isik gibi (bant+govde+cekirdek, tek filtre grubu), oyun ekrani ve tahta temanin KENDI renkleri (aydinlik temalar aydinlik kalir),
 // menu/harita eski haline doner, LOW kalitede filtre/bant kapali, prizma cikis animasyonu var.
 const puppeteer = require('puppeteer-core');
 const html = process.env.OYUN_HTML || process.argv[2] || 'D:/Prismio/Prismio.html';
@@ -28,8 +28,9 @@ const TEMALAR = ['fildisi', 'pirinc', 'murekkep', 'vitray', 'kagit'];
         grup: !!g, bant, cizgi: cizgiler.length, kara, filtre: g ? getComputedStyle(g).filter : '', svgFiltre: document.querySelectorAll('#svg filter').length,
         prKirin: document.querySelectorAll('#svg .prKirin').length, prSim: document.querySelectorAll('#svg .prSim').length };
     });
-    chk(th + ': oyun ekrani KOYU (zemin ' + o.zemin + ')', o.zeminLum >= 0 && o.zeminLum < 0.3);
-    chk(th + ': tahta hucresi koyu (' + o.hucre + ')', o.hucreLum >= 0 && o.hucreLum < 0.2);
+    chk(th + ': oyun ekrani temanin kendi rengi, koyulastirilmaz (zemin ' + o.zemin + ' = menu ' + menuZemin + ')', o.zemin === menuZemin);
+    const koyuTema = th === 'murekkep';   // yalniz tasarimi geregi koyu olan tema koyu kalir; digerleri aydinlik
+    chk(th + ': tahta hucresi ' + (koyuTema ? 'koyu' : 'AYDINLIK') + ' (' + o.hucre + ')', koyuTema ? (o.hucreLum >= 0 && o.hucreLum < 0.35) : o.hucreLum >= 0.6);
     chk(th + ': isin grubu var, her parcada bant + 2 cizgi (' + o.bant + ' bant, ' + o.cizgi + ' cizgi)', o.grup && o.bant >= 1 && o.cizgi === o.bant * 2);
     chk(th + ': cekirdek siyah/koyu degil (' + o.kara + ')', o.kara === 0);
     chk(th + ': SVG icinde cizgi-basina <filter> yok', o.svgFiltre === 0);
