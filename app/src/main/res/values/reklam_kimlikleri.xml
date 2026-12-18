@@ -7,12 +7,11 @@
   reklam_banner  : "Banner" reklam birimi:             ca-app-pub-1234567890123456/2222222222
 
   Birim kimlikleri BOSKEN hicbir reklam istenmez ve oyun reklamsiz calisir.
-  admob_app_id BOS BIRAKILAMAZ (SDK acilista arar, yoksa uygulama coker);
-  gercegi girilene kadar Google'in RESMI TEST uygulama kimligi duruyor.
-  Test kimligiyle canliya cikilmaz - birim kimlikleri bos oldugu surece reklam zaten istenmez.
+  admob_app_id BOS BIRAKILAMAZ (SDK acilista arar, yoksa uygulama coker).
+  Hesap: pub-1272345548707373 (AdMob, 0.16). Kendi reklamina tiklama: telefonu AdMob'da test cihazi yap.
 -->
 <resources>
-    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
-    <string name="reklam_odullu" translatable="false"></string>
-    <string name="reklam_banner" translatable="false"></string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-1272345548707373~4414488650</string>
+    <string name="reklam_odullu" translatable="false">ca-app-pub-1272345548707373/8146170905</string>
+    <string name="reklam_banner" translatable="false">ca-app-pub-1272345548707373/5260666461</string>
 </resources>
