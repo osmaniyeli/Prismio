@@ -153,9 +153,9 @@ public class OyunKopru {
         if (odeme != null) { odeme.kapat(); odeme = null; }
     }
 
-    // --- Siralama (0.13): Supabase RPC, yalniz beyaz listedeki 5 fonksiyon ---
+    // --- Siralama (0.13) + istege bagli analitik (0.17): Supabase RPC, yalniz beyaz listedeki fonksiyonlar ---
     private static final java.util.Set<String> TAKMA_FN = new java.util.HashSet<>(java.util.Arrays.asList(
-            "oyuncu_kaydet", "oyuncu_guncelle", "ad_degistir", "siralama", "oyuncu_sil"));
+            "oyuncu_kaydet", "oyuncu_guncelle", "ad_degistir", "siralama", "oyuncu_sil", "olay_yaz"));
 
     private String takmaAdres() { return etkinlik.getString(R.string.siralama_adres).trim(); }
     private String takmaAnahtar() { return etkinlik.getString(R.string.siralama_anahtar).trim(); }
